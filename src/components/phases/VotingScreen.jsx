@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import PromptText from "../PromptText";
 
 export default function VotingScreen({ state, socketId, onVote, onPause, onResume }) {
   const [selected, setSelected] = useState(null);
@@ -58,7 +59,7 @@ export default function VotingScreen({ state, socketId, onVote, onPause, onResum
 
       {/* ── Prompt ── */}
       <div className="my-4 px-5 py-4 bg-ink rounded-2xl border-4 border-ink shadow-[6px_6px_0_rgba(0,0,0,0.35)]">
-        <p className="font-fredoka font-bold text-xl text-paper leading-snug">{state.votePrompt}</p>
+        <PromptText text={state.votePrompt} className="font-fredoka font-bold text-xl text-paper leading-snug" />
       </div>
 
       {voted || hasVoted ? (

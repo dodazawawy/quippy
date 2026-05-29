@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import Button from "../Button";
+import PromptText from "../PromptText";
 
 export default function AnsweringScreen({ state, socketId, onSubmit, onPause, onResume }) {
   const [answer, setAnswer] = useState("");
@@ -37,7 +38,7 @@ export default function AnsweringScreen({ state, socketId, onSubmit, onPause, on
       </div>
       {/* ── Prompt box ── */}
       <div className="my-4 mx-2 px-5 py-4 bg-ink rounded-2xl shadow-[4px_4px_0_rgba(0,0,0,0.3)]">
-        <p className="font-fredoka font-bold text-xl text-paper leading-snug">{state.prompt}</p>
+        <PromptText text={state.prompt} className="font-fredoka font-bold text-xl text-paper leading-snug" />
       </div>
 
       {done ? (

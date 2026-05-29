@@ -198,7 +198,6 @@ const PROMPT_PACKS = {
     "A terrible name for a cybersecurity company",
     "What the terms 'blockchain solution' actually solves",
   ],
-};
 
   fillblank: [
     "My therapist just found out I _____ and we have a lot to discuss",

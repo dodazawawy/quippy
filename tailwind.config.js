@@ -25,8 +25,12 @@ module.exports = {
       },
       keyframes: {
         floaty: {
-          "0%, 100%": { transform: "rotate(-0.3deg) translateY(0px)" },
-          "50%": { transform: "rotate(0.2deg) translateY(-7px)" },
+          "0%":   { transform: "rotate(-0.4deg) translateY(0px)   skewX(0deg)    skewY(0deg)" },
+          "20%":  { transform: "rotate(-0.1deg) translateY(-3px)  skewX(0.25deg) skewY(0.1deg)" },
+          "40%":  { transform: "rotate(0.3deg)  translateY(-6px)  skewX(-0.2deg) skewY(0.15deg)" },
+          "60%":  { transform: "rotate(0.1deg)  translateY(-7px)  skewX(0.15deg) skewY(-0.1deg)" },
+          "80%":  { transform: "rotate(-0.2deg) translateY(-4px)  skewX(-0.3deg) skewY(0.05deg)" },
+          "100%": { transform: "rotate(-0.4deg) translateY(0px)   skewX(0deg)    skewY(0deg)" },
         },
         "card-warp": {
           "0%, 100%": { borderRadius: "18px" },

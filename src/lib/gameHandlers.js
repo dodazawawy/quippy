@@ -530,17 +530,18 @@ function startRoundSummary(io, roomCode) {
   const room = rooms.get(roomCode);
   if (!room) return;
 
+  if (room.round >= room.totalRounds) {
+    startGameOver(io, roomCode);
+    return;
+  }
+
   room.phase = "roundSummary";
   room.timeLeft = ROUND_SUMMARY_DURATION;
 
   broadcast(io, roomCode);
   startTimer(io, roomCode, ROUND_SUMMARY_DURATION, () => {
-    if (room.round >= room.totalRounds) {
-      startGameOver(io, roomCode);
-    } else {
-      room.round += 1;
-      startNewRound(io, roomCode);
-    }
+    room.round += 1;
+    startNewRound(io, roomCode);
   });
 }
 

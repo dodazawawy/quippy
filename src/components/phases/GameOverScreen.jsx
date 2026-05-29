@@ -7,6 +7,8 @@ export default function GameOverScreen({ state, socketId, onRestart, onLeave }) 
   const scores = state.finalScores || [];
   const isHost = state.hostId === socketId;
   const winner = scores[0];
+  const myName = (state.players || []).find((p) => p.id === socketId)?.name;
+  const iWon = winner && myName && winner.name === myName;
 
   // Podium order: 2nd (left), 1st (center), 3rd (right)
   const podium = [scores[1], scores[0], scores[2]];
@@ -24,9 +26,9 @@ export default function GameOverScreen({ state, socketId, onRestart, onLeave }) 
       {/* ── Big title ── */}
       <div className="text-center mb-5">
         <h2 className="font-bungee-inline text-5xl leading-none text-quippy-yellow arcade-title mb-2 animate-bounce-in wobble-text">
-          GAME OVER
+          {iWon ? "YOU WON" : "GAME OVER"}
         </h2>
-        {winner && (
+        {winner && !iWon && (
           <p className="font-fredoka font-bold text-lg text-ink/80">
             {winner.name} wins!
           </p>

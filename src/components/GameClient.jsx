@@ -14,26 +14,51 @@ function LobbySidebar({ players, socketId }) {
 
   return (
     <div
-      className="bg-paper border-4 border-ink rounded-[18px] shadow-[10px_10px_0_rgba(0,0,0,0.55)] px-4 pt-4 pb-5 card-grain animate-floaty shrink-0 overflow-hidden"
-      style={{ width: "190px", rotate: "0.3deg", animationDelay: "0.15s" }}
+      className="bg-paper border-4 border-ink rounded-[18px] shadow-[10px_10px_0_rgba(0,0,0,0.55)] card-grain animate-floaty animate-card-warp overflow-hidden
+        w-full px-4 py-3
+        sm:w-[190px] sm:shrink-0 sm:pt-4 sm:pb-5"
+      style={{ rotate: "0.3deg", animationDelay: "0.15s" }}
     >
-      <div style={{ filter: "url(#wobble-text)" }}>
-        <h3 className="font-bungee text-sm text-ink/60 mb-3 tracking-wide">
+      <div>
+        <h3 className="font-bungee text-sm text-ink/60 mb-2 sm:mb-3 tracking-wide">
           Players <span className="text-ink/40">{players.length}/16</span>
         </h3>
-        <ul className="grid gap-1.5 p-0 list-none">
+
+        {/* Mobile: compact horizontal chips */}
+        <div className="flex flex-wrap gap-1.5 sm:hidden">
+          {players.map((p) => (
+            <span
+              key={p.id}
+              className={[
+                "font-fredoka font-bold text-xs px-2.5 py-1 rounded-full border-2 border-ink/50 bg-white/60 flex items-center gap-1",
+                newIds.has(p.id) ? "animate-player-join" : "",
+              ].join(" ")}
+            >
+              {p.name}
+              {!p.connected && <span className="text-[10px] text-ink/40">(away)</span>}
+              {p.isHost && <span className="badge-host text-[10px]">HOST</span>}
+              {p.id === socketId && !p.isHost && <span className="badge-you text-[10px]">YOU</span>}
+            </span>
+          ))}
+          {players.length < 2 && (
+            <span className="font-fredoka font-semibold text-xs text-ink/40 blink">Waiting for player...</span>
+          )}
+        </div>
+
+        {/* Desktop: vertical list */}
+        <ul className="hidden sm:grid gap-1.5 p-0 pr-1 pb-1 list-none">
           {players.map((p) => (
             <li
               key={p.id}
-              className={["player-row py-1.5 px-3 text-xs", newIds.has(p.id) ? "animate-player-join" : ""].join(" ")}
+              className={["player-row py-1.5 px-3 text-xs min-w-0 overflow-hidden", newIds.has(p.id) ? "animate-player-join" : ""].join(" ")}
             >
-              <span className="font-fredoka font-bold text-sm text-ink flex-1 truncate">
+              <span className="font-fredoka font-bold text-sm text-ink flex-1 truncate min-w-0">
                 {p.name}
                 {!p.connected && <span className="ml-1 text-xs font-normal text-ink/40">(away)</span>}
               </span>
               <div className="flex items-center gap-1 shrink-0">
                 {p.isHost && <span className="badge-host">HOST</span>}
-                {p.id === socketId && <span className="badge-you">YOU</span>}
+                {p.id === socketId && !p.isHost && <span className="badge-you">YOU</span>}
               </div>
             </li>
           ))}
@@ -376,11 +401,11 @@ export default function GameClient() {
       <svg style={{ position: "absolute", width: 0, height: 0, overflow: "hidden" }} aria-hidden="true">
         <defs>
           <filter id="wobble-card" x="-3%" y="-3%" width="106%" height="106%" colorInterpolationFilters="sRGB">
-            <feTurbulence type="fractalNoise" baseFrequency="0.006" numOctaves="2" seed="3" stitchTiles="stitch" result="noise">
-              <animate attributeName="baseFrequency" dur="3.6s" values="0.004;0.012;0.004" repeatCount="indefinite" />
+            <feTurbulence type="fractalNoise" baseFrequency="0.006" numOctaves="1" seed="3" stitchTiles="stitch" result="noise">
+              <animate attributeName="baseFrequency" dur="5s" values="0.004;0.01;0.004" repeatCount="indefinite" />
             </feTurbulence>
             <feDisplacementMap in="SourceGraphic" in2="noise" scale="0" xChannelSelector="R" yChannelSelector="G">
-              <animate attributeName="scale" dur="2.8s" values="0;5;0" repeatCount="indefinite" />
+              <animate attributeName="scale" dur="4s" values="0;3;0" repeatCount="indefinite" />
             </feDisplacementMap>
           </filter>
         </defs>
@@ -430,17 +455,15 @@ export default function GameClient() {
 
       <div className="relative z-10 min-h-screen flex flex-col items-center justify-center p-6 gap-4">
         {roomState?.phase === "lobby" ? (
-          <div className="flex items-start gap-4 w-full" style={{ maxWidth: "740px" }}>
+          <div className="flex flex-col sm:flex-row sm:items-start gap-4 w-full" style={{ maxWidth: "740px" }}>
             <LobbySidebar players={roomState.players || []} socketId={socketId} />
-            <Card className="flex-1 min-w-0">{renderPhase()}</Card>
+            <Card className="w-full sm:flex-1 sm:min-w-0">{renderPhase()}</Card>
           </div>
         ) : (
           <>
             {/* Outside-card timer */}
             {showTimer && !countdown && (
-              <div className="w-full" style={{ maxWidth: isWide ? "672px" : "540px" }}>
-                <Timer seconds={roomState.timeLeft ?? timerTotal} total={timerTotal} />
-              </div>
+              <Timer seconds={roomState.timeLeft ?? timerTotal} total={timerTotal} />
             )}
             <Card wide={isWide}>
               {renderPhase()}

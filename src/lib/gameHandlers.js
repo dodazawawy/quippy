@@ -27,6 +27,9 @@ const ROUND_SUMMARY_DURATION = 8;
 // roomCode -> room object
 const rooms = new Map();
 
+// roomCode -> setTimeout handle — grace period before deleting an empty room
+const emptyRoomTimers = new Map();
+
 // reconnect token -> { roomCode, socketId (current), stableId }
 // We keep a per-player stable ID separate from socket.id so reconnect works
 const playerTokens = new Map(); // token -> { roomCode, stableId }
@@ -895,6 +898,12 @@ function createGameHandlers(io) {
       const newToken = generateId(20);
       playerTokens.set(newToken, { roomCode, stableId });
 
+      // Cancel empty-room grace timer if it was running
+      if (emptyRoomTimers.has(roomCode)) {
+        clearTimeout(emptyRoomTimers.get(roomCode));
+        emptyRoomTimers.delete(roomCode);
+      }
+
       socket.join(roomCode);
       socket.data.roomCode = roomCode;
 
@@ -969,8 +978,15 @@ function createGameHandlers(io) {
 
       if (stillConnected.length === 0) {
         clearRoomTimer(room);
-        rooms.delete(roomCode);
-        console.log(`[room] deleted ${roomCode} (empty)`);
+        const t = setTimeout(() => {
+          if (rooms.has(roomCode)) {
+            rooms.delete(roomCode);
+            emptyRoomTimers.delete(roomCode);
+            console.log(`[room] deleted ${roomCode} (empty after grace period)`);
+          }
+        }, 30_000);
+        emptyRoomTimers.set(roomCode, t);
+        console.log(`[room] ${roomCode} empty — grace period started`);
         return;
       }
 

@@ -107,6 +107,8 @@ export default function LandingScreen({ onJoin, onCreate, error }) {
                   key={i}
                   style={{
                     position: "absolute",
+                    left: `calc(50% - ${p.size / 2}px)`,
+                    top: `calc(50% - ${p.size / 2}px)`,
                     width: p.size + "px",
                     height: p.round ? p.size + "px" : Math.round(p.size * 0.65) + "px",
                     background: p.color,

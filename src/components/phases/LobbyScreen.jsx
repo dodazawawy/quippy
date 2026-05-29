@@ -63,7 +63,7 @@ export default function LobbyScreen({ state, socketId, onStart, onConfigure, onL
       </div>
 
       {/* ── Mode badge ── */}
-      <div className="flex items-center gap-2 mb-4">
+      <div className="text-center mb-4">
         <span className={[
           "font-fredoka font-bold text-sm px-3 py-1 rounded-full border-4 border-ink shadow-[3px_3px_0_rgba(0,0,0,0.2)]",
           gameMode === "quiplash" ? "bg-quippy-pink text-white" : "bg-quippy-purple text-white",
@@ -71,6 +71,7 @@ export default function LobbyScreen({ state, socketId, onStart, onConfigure, onL
           {gameMode === "quiplash" ? "Quiplash" : "Classic"} · {totalRounds} rounds
         </span>
       </div>
+
 
       {error && (
         <p className="font-fredoka font-semibold text-red-600 text-sm mb-3 bg-red-50 border-4 border-red-200 rounded-2xl px-3 py-2" role="alert">

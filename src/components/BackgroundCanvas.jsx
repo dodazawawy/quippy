@@ -106,41 +106,6 @@ export default function BackgroundCanvas() {
         ctx.fill();
       }
 
-      // Doodles
-      ctx.save();
-      ctx.globalCompositeOperation = "overlay";
-      ctx.globalAlpha = 0.35;
-      const t = timeMs / 1000;
-      for (const s of doodles) {
-        s.x += s.vx + Math.sin(timeMs/1500+s.seed)*s.speed;
-        s.y += s.vy + Math.cos(timeMs/1800+s.seed)*0.04;
-        const hw = s.width/2, pad = 40;
-        if (s.x - hw < -pad) { s.x = -pad+hw; s.vx *= -1; }
-        else if (s.x + hw > w+pad) { s.x = w+pad-hw; s.vx *= -1; }
-        if (s.y - s.height < -pad) { s.y = -pad+s.height; s.vy *= -1; }
-        else if (s.y + s.height > h+pad) { s.y = h+pad-s.height; s.vy *= -1; }
-
-        const x0 = s.x - s.width/2, y0 = s.y;
-        ctx.lineWidth = 7; ctx.lineCap = "round"; ctx.lineJoin = "round";
-        ctx.strokeStyle = s.color;
-        ctx.beginPath();
-        for (let i = 0; i < s.knots.length; i++) {
-          const k = s.knots[i];
-          const x = x0 + k.t*s.width;
-          const wave = Math.sin(t*1.2+k.phase)*(s.height*0.55)*k.amp + Math.sin(t*0.7+k.phase*1.7)*(s.height*0.25);
-          const y = y0+wave;
-          if (i === 0) { ctx.moveTo(x,y); }
-          else {
-            const prev = s.knots[i-1];
-            const px2 = x0+prev.t*s.width;
-            const pwave = Math.sin(t*1.2+prev.phase)*(s.height*0.55)*prev.amp + Math.sin(t*0.7+prev.phase*1.7)*(s.height*0.25);
-            const py2 = y0+pwave;
-            ctx.quadraticCurveTo(px2,py2,(px2+x)/2,(py2+y)/2);
-          }
-        }
-        ctx.stroke();
-      }
-      ctx.restore();
 
       // Confetti
       ctx.save();

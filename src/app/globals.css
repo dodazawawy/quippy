@@ -18,18 +18,6 @@
   border-radius: inherit;
 }
 
-/* ── Halftone dot overlay ── */
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  opacity: 0.35;
-  background-image: radial-gradient(rgba(255,255,255,0.18) 1.2px, transparent 1.3px);
-  background-size: 18px 18px;
-  mix-blend-mode: overlay;
-  z-index: 0;
-}
 
 /* ── SVG wobble frame — fill = paper color so the background wobbles with the border ── */
 .frame-stroke {

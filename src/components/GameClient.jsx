@@ -1,0 +1,460 @@
+"use client";
+import { useEffect, useRef, useState, useCallback } from "react";
+import { getSocket } from "../lib/socket";
+
+function LobbySidebar({ players, socketId }) {
+  const prevIdsRef = useRef(new Set());
+  const newIds = new Set();
+  for (const p of players) {
+    if (!prevIdsRef.current.has(p.id)) newIds.add(p.id);
+  }
+  useEffect(() => {
+    prevIdsRef.current = new Set(players.map((p) => p.id));
+  });
+
+  return (
+    <div
+      className="bg-paper border-4 border-ink rounded-[18px] shadow-[10px_10px_0_rgba(0,0,0,0.55)] px-4 pt-4 pb-5 card-grain animate-floaty shrink-0 overflow-hidden"
+      style={{ width: "190px", rotate: "0.3deg", animationDelay: "0.15s" }}
+    >
+      <div style={{ filter: "url(#wobble-text)" }}>
+        <h3 className="font-bungee text-sm text-ink/60 mb-3 tracking-wide">
+          Players <span className="text-ink/40">{players.length}/16</span>
+        </h3>
+        <ul className="grid gap-1.5 p-0 list-none">
+          {players.map((p) => (
+            <li
+              key={p.id}
+              className={["player-row py-1.5 px-3 text-xs", newIds.has(p.id) ? "animate-player-join" : ""].join(" ")}
+            >
+              <span className="font-fredoka font-bold text-sm text-ink flex-1 truncate">
+                {p.name}
+                {!p.connected && <span className="ml-1 text-xs font-normal text-ink/40">(away)</span>}
+              </span>
+              <div className="flex items-center gap-1 shrink-0">
+                {p.isHost && <span className="badge-host">HOST</span>}
+                {p.id === socketId && <span className="badge-you">YOU</span>}
+              </div>
+            </li>
+          ))}
+          {Array.from({ length: Math.max(0, 2 - players.length) }).map((_, i) => (
+            <li key={`empty-${i}`} className="player-row py-1.5 px-3 justify-center opacity-40">
+              <span className="font-fredoka font-semibold text-xs text-ink blink">Waiting...</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  );
+}
+import BackgroundCanvas from "./BackgroundCanvas";
+import Card from "./Card";
+import Timer from "./Timer";
+import LeaveButton from "./LeaveButton";
+import LandingScreen from "./phases/LandingScreen";
+import LobbyScreen from "./phases/LobbyScreen";
+import AnsweringScreen from "./phases/AnsweringScreen";
+import QuiplashAnsweringScreen from "./phases/QuiplashAnsweringScreen";
+import VotingScreen from "./phases/VotingScreen";
+import ResultsScreen from "./phases/ResultsScreen";
+import RoundSummaryScreen from "./phases/RoundSummaryScreen";
+import GameOverScreen from "./phases/GameOverScreen";
+
+const SESSION_TOKEN_KEY = "quippy_session_token";
+
+export default function GameClient() {
+  const [socketId, setSocketId] = useState(null);
+  const [connected, setConnected] = useState(false);
+  const [roomState, setRoomState] = useState(null);
+  const [error, setError] = useState("");
+  const [toast, setToast] = useState(null); // { message, id }
+  const [countdown, setCountdown] = useState(null); // 3 | 2 | 1 | null
+  const socketRef = useRef(null);
+  const prevPlayersRef = useRef([]);
+  const prevPhaseRef = useRef(null);
+  const toastTimerRef = useRef(null);
+  const countdownTimerRef = useRef(null);
+
+  const widePhases = ["answering", "voting", "results", "roundSummary", "gameOver"];
+  const isWide = roomState && widePhases.includes(roomState.phase);
+
+  // Save reconnect token to sessionStorage
+  function saveToken(token) {
+    if (token && typeof sessionStorage !== "undefined") {
+      sessionStorage.setItem(SESSION_TOKEN_KEY, token);
+    }
+  }
+  function clearToken() {
+    if (typeof sessionStorage !== "undefined") {
+      sessionStorage.removeItem(SESSION_TOKEN_KEY);
+    }
+  }
+  function getToken() {
+    if (typeof sessionStorage === "undefined") return null;
+    return sessionStorage.getItem(SESSION_TOKEN_KEY) || null;
+  }
+
+  useEffect(() => {
+    const socket = getSocket();
+    socketRef.current = socket;
+
+    function onConnect() {
+      setSocketId(socket.id);
+      setConnected(true);
+
+      // Attempt to reconnect with stored session token
+      const token = getToken();
+      if (token) {
+        socket.emit("room:reconnect", { token }, (res) => {
+          if (res?.ok) {
+            saveToken(res.token);
+            prevPlayersRef.current = res.players || [];
+            prevPhaseRef.current = res.phase;
+            setRoomState(res);
+            setError("");
+          } else {
+            // Token invalid/expired — clear it, let user re-join
+            clearToken();
+          }
+        });
+      }
+    }
+
+    function onDisconnect() {
+      setConnected(false);
+    }
+
+    function onRoomUpdate(snapshot) {
+      const prev = prevPlayersRef.current;
+      const next = snapshot.players || [];
+
+      // Detect player leave (connected → false) or new join
+      const prevMap = new Map(prev.map((p) => [p.id, p]));
+      let msg = null;
+      for (const p of next) {
+        const was = prevMap.get(p.id);
+        const myId = socketRef.current?.id;
+        if (!was && snapshot.phase === "lobby" && myId && p.id !== myId) {
+          msg = `${p.name} joined!`;
+        } else if (was && was.connected && !p.connected) {
+          msg = `${p.name} left the game`;
+        }
+      }
+      if (msg) {
+        clearTimeout(toastTimerRef.current);
+        setToast({ message: msg, id: Date.now() });
+        toastTimerRef.current = setTimeout(() => setToast(null), 3000);
+      }
+
+      // Detect lobby → answering transition for 3-2-1 countdown
+      const wasLobby = prevPhaseRef.current === "lobby";
+      const nowAnswering = snapshot.phase === "answering";
+      if (wasLobby && nowAnswering) {
+        let n = 3;
+        setCountdown(n);
+        clearInterval(countdownTimerRef.current);
+        countdownTimerRef.current = setInterval(() => {
+          n -= 1;
+          if (n <= 0) {
+            clearInterval(countdownTimerRef.current);
+            setCountdown(null);
+          } else {
+            setCountdown(n);
+          }
+        }, 900);
+      }
+      prevPhaseRef.current = snapshot.phase;
+
+      prevPlayersRef.current = next;
+      setRoomState(snapshot);
+      setError("");
+    }
+
+    socket.on("connect", onConnect);
+    socket.on("disconnect", onDisconnect);
+    socket.on("room:update", onRoomUpdate);
+
+    if (socket.connected) {
+      setSocketId(socket.id);
+      setConnected(true);
+    }
+
+    return () => {
+      socket.off("connect", onConnect);
+      socket.off("disconnect", onDisconnect);
+      socket.off("room:update", onRoomUpdate);
+    };
+  }, []);
+
+  const handleJoin = useCallback((name, roomCode) => {
+    if (!name) { setError("Please enter a username."); return; }
+    if (roomCode.length !== 4) { setError("Room code must be 4 letters."); return; }
+    setError("");
+    socketRef.current?.emit("room:join", { name, roomCode }, (res) => {
+      if (!res?.ok) { setError(res?.error || "Could not join room."); return; }
+      saveToken(res.token);
+      // Seed so first room:update doesn't toast all existing players as "new"
+      prevPlayersRef.current = res.players || [];
+      prevPhaseRef.current = res.phase;
+      setRoomState(res);
+    });
+  }, []);
+
+  const handleCreate = useCallback((name) => {
+    if (!name) { setError("Please enter a username."); return; }
+    setError("");
+    socketRef.current?.emit("room:create", { name }, (res) => {
+      if (!res?.ok) { setError(res?.error || "Could not create room."); return; }
+      saveToken(res.token);
+      prevPlayersRef.current = res.players || [];
+      prevPhaseRef.current = res.phase;
+      setRoomState(res);
+    });
+  }, []);
+
+  const handleConfigure = useCallback((config) => {
+    if (!roomState?.roomCode) return;
+    socketRef.current?.emit("room:configure", { roomCode: roomState.roomCode, config }, (res) => {
+      if (!res?.ok) setError(res?.error || "Could not update settings.");
+      else setRoomState(res);
+    });
+  }, [roomState?.roomCode]);
+
+  const handleStart = useCallback(() => {
+    if (!roomState?.roomCode) return;
+    socketRef.current?.emit("room:start", { roomCode: roomState.roomCode }, (res) => {
+      if (!res?.ok) setError(res?.error || "Could not start game.");
+    });
+  }, [roomState?.roomCode]);
+
+  const handleAnswer = useCallback((answer, onSuccess) => {
+    if (!roomState?.roomCode) return;
+    socketRef.current?.emit("game:answer", { roomCode: roomState.roomCode, answer }, (res) => {
+      if (!res?.ok) { setError(res?.error || "Could not submit answer."); return; }
+      onSuccess?.();
+    });
+  }, [roomState?.roomCode]);
+
+  const handleVote = useCallback((optionId, onSuccess) => {
+    if (!roomState?.roomCode) return;
+    socketRef.current?.emit("game:vote", { roomCode: roomState.roomCode, optionId }, (res) => {
+      if (!res?.ok) { setError(res?.error || "Could not submit vote."); return; }
+      onSuccess?.();
+    });
+  }, [roomState?.roomCode]);
+
+  const handleRestart = useCallback(() => {
+    if (!roomState?.roomCode) return;
+    socketRef.current?.emit("room:restart", { roomCode: roomState.roomCode }, (res) => {
+      if (!res?.ok) setError(res?.error || "Could not restart.");
+    });
+  }, [roomState?.roomCode]);
+
+  const handleLeave = useCallback(() => {
+    clearToken();
+    setRoomState(null);
+    setError("");
+    socketRef.current?.disconnect();
+    setTimeout(() => socketRef.current?.connect(), 100);
+  }, []);
+
+  const handlePause = useCallback(() => {
+    if (!roomState?.roomCode) return;
+    socketRef.current?.emit("room:pause", { roomCode: roomState.roomCode });
+  }, [roomState?.roomCode]);
+
+  const handleResume = useCallback(() => {
+    if (!roomState?.roomCode) return;
+    socketRef.current?.emit("room:resume", { roomCode: roomState.roomCode });
+  }, [roomState?.roomCode]);
+
+  function renderPhase() {
+    if (!roomState) {
+      return <LandingScreen onJoin={handleJoin} onCreate={handleCreate} error={error} />;
+    }
+
+    const phase = roomState.phase;
+    const isQuiplash = roomState.gameMode === "quiplash";
+
+    if (phase === "lobby") {
+      return (
+        <LobbyScreen
+          state={roomState}
+          socketId={socketId}
+          onStart={handleStart}
+          onConfigure={handleConfigure}
+          onLeave={handleLeave}
+          error={error}
+        />
+      );
+    }
+
+    if (phase === "answering") {
+      if (isQuiplash) {
+        return (
+          <QuiplashAnsweringScreen
+            key={roomState.round}
+            state={roomState}
+            socketId={socketId}
+            onSubmit={handleAnswer}
+            onPause={handlePause}
+            onResume={handleResume}
+          />
+        );
+      }
+      return (
+        <AnsweringScreen
+          key={roomState.prompt}
+          state={roomState}
+          socketId={socketId}
+          onSubmit={handleAnswer}
+          onPause={handlePause}
+          onResume={handleResume}
+        />
+      );
+    }
+
+    if (phase === "voting") {
+      return (
+        <VotingScreen
+          key={isQuiplash ? `${roomState.round}-${roomState.currentMatchup}` : roomState.votePrompt}
+          state={roomState}
+          socketId={socketId}
+          onVote={handleVote}
+          onPause={handlePause}
+          onResume={handleResume}
+        />
+      );
+    }
+
+    if (phase === "results") {
+      return (
+        <ResultsScreen
+          key={isQuiplash ? `${roomState.round}-${roomState.currentMatchup}` : roomState.votePrompt}
+          state={roomState}
+          onPause={handlePause}
+          onResume={handleResume}
+        />
+      );
+    }
+
+    if (phase === "roundSummary") {
+      return <RoundSummaryScreen state={roomState} socketId={socketId} onPause={handlePause} onResume={handleResume} />;
+    }
+
+    if (phase === "gameOver") {
+      return (
+        <GameOverScreen
+          state={roomState}
+          socketId={socketId}
+          onRestart={handleRestart}
+          onLeave={handleLeave}
+        />
+      );
+    }
+
+    return (
+      <div className="text-center py-8">
+        <p className="font-bold text-ink/60">Phase: {phase}</p>
+        <p className="text-ink/40 text-sm mt-1">Waiting...</p>
+      </div>
+    );
+  }
+
+  const timedPhases = ["answering", "voting", "results", "roundSummary"];
+  const showTimer = roomState && timedPhases.includes(roomState.phase);
+  const showOutsideLeave = roomState && !["lobby", "gameOver"].includes(roomState.phase);
+  const timerTotal = roomState?.phase === "answering"
+    ? (roomState.answerTimerTotal ?? 60)
+    : roomState?.phase === "voting"
+    ? (roomState.votingTimerTotal ?? 30)
+    : 8;
+
+  return (
+    <>
+      {/* Global SVG filter defs — must come before Card so url(#wobble-card) resolves */}
+      <svg style={{ position: "absolute", width: 0, height: 0, overflow: "hidden" }} aria-hidden="true">
+        <defs>
+          <filter id="wobble-card" x="-3%" y="-3%" width="106%" height="106%" colorInterpolationFilters="sRGB">
+            <feTurbulence type="fractalNoise" baseFrequency="0.006" numOctaves="2" seed="3" stitchTiles="stitch" result="noise">
+              <animate attributeName="baseFrequency" dur="3.6s" values="0.004;0.012;0.004" repeatCount="indefinite" />
+            </feTurbulence>
+            <feDisplacementMap in="SourceGraphic" in2="noise" scale="0" xChannelSelector="R" yChannelSelector="G">
+              <animate attributeName="scale" dur="2.8s" values="0;5;0" repeatCount="indefinite" />
+            </feDisplacementMap>
+          </filter>
+        </defs>
+      </svg>
+
+      <BackgroundCanvas />
+
+      {!connected && (
+        <div
+          className="fixed top-3 left-1/2 -translate-x-1/2 z-50 bg-red-600 text-white text-sm font-bungee px-5 py-2.5 rounded-full border-4 border-red-900 shadow-[0_4px_0_rgba(0,0,0,0.4)] blink tracking-wide"
+          style={{ filter: "url(#wobble-text)" }}
+        >
+          RECONNECTING...
+        </div>
+      )}
+
+      {toast && (
+        <div key={toast.id} className="toast-pill">
+          {toast.message}
+        </div>
+      )}
+
+      {/* Fullscreen pause overlay */}
+      {roomState?.paused && (
+        <div className="fixed inset-0 z-40 flex items-center justify-center pointer-events-none bg-black/30">
+          <span
+            className="font-bungee-inline text-[18vw] leading-none text-quippy-yellow arcade-title animate-stamp"
+            style={{ WebkitTextStroke: "6px #0b0b12", textShadow: "10px 10px 0 rgba(0,0,0,0.5)", filter: "url(#wobble-text)" }}
+          >
+            PAUSED
+          </span>
+        </div>
+      )}
+
+      {/* 3-2-1 countdown overlay */}
+      {countdown !== null && (
+        <div className="fixed inset-0 z-40 flex items-center justify-center pointer-events-none">
+          <span
+            key={countdown}
+            className="font-bungee-inline text-[22vw] leading-none text-quippy-yellow arcade-title animate-stamp"
+            style={{ WebkitTextStroke: "6px #0b0b12", textShadow: "10px 10px 0 rgba(0,0,0,0.5)", filter: "url(#wobble-text)" }}
+          >
+            {countdown}
+          </span>
+        </div>
+      )}
+
+      <div className="relative z-10 min-h-screen flex flex-col items-center justify-center p-6 gap-4">
+        {roomState?.phase === "lobby" ? (
+          <div className="flex items-start gap-4 w-full" style={{ maxWidth: "740px" }}>
+            <LobbySidebar players={roomState.players || []} socketId={socketId} />
+            <Card className="flex-1 min-w-0">{renderPhase()}</Card>
+          </div>
+        ) : (
+          <>
+            {/* Outside-card timer */}
+            {showTimer && !countdown && (
+              <div className="w-full" style={{ maxWidth: isWide ? "672px" : "540px" }}>
+                <Timer seconds={roomState.timeLeft ?? timerTotal} total={timerTotal} />
+              </div>
+            )}
+            <Card wide={isWide}>
+              {renderPhase()}
+            </Card>
+          </>
+        )}
+      </div>
+
+      {/* Leave button outside card, fixed bottom-right in a pill card */}
+      {showOutsideLeave && (
+        <div className="fixed bottom-5 right-5 z-30 bg-paper border-4 border-ink rounded-full px-4 py-2 shadow-[5px_5px_0_rgba(0,0,0,0.45)] rotate-[0.4deg] animate-floaty" style={{ animationDelay: "0.6s" }}>
+          <LeaveButton onLeave={handleLeave} />
+        </div>
+      )}
+    </>
+  );
+}

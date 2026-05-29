@@ -1,15 +1,24 @@
 {
   "name": "quippy",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Browser-based multiplayer party game inspired by Quiplash",
-  "main": "server.js",
-  "type": "commonjs",
+  "private": true,
   "scripts": {
-    "start": "node server.js",
-    "dev": "node server.js"
+    "dev": "node server.js",
+    "build": "next build",
+    "start": "NODE_ENV=production node server.js"
   },
   "dependencies": {
+    "next": "^14.2.5",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
     "express": "^4.19.2",
-    "socket.io": "^4.8.1"
+    "socket.io": "^4.8.1",
+    "socket.io-client": "^4.8.1"
+  },
+  "devDependencies": {
+    "tailwindcss": "^3.4.4",
+    "postcss": "^8.4.39",
+    "autoprefixer": "^10.4.19"
   }
 }

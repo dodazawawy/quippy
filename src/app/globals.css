@@ -1,0 +1,277 @@
+@import url('https://fonts.googleapis.com/css2?family=Bungee&family=Bungee+Inline&family=Fredoka:wght@400;600;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ── Paper grain on card ── */
+.card-grain::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.16;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260' viewBox='0 0 260 260'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='260' height='260' filter='url(%23n)' opacity='.35'/%3E%3C/svg%3E");
+  background-size: 260px 260px;
+  mix-blend-mode: multiply;
+  animation: grain-drift 9s linear infinite;
+  border-radius: inherit;
+}
+
+/* ── Halftone dot overlay ── */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.35;
+  background-image: radial-gradient(rgba(255,255,255,0.18) 1.2px, transparent 1.3px);
+  background-size: 18px 18px;
+  mix-blend-mode: overlay;
+  z-index: 0;
+}
+
+/* ── SVG wobble frame ── */
+.frame-stroke {
+  fill: rgba(255,255,255,0.2);
+  stroke: #0b0b12;
+  stroke-width: 8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+  filter: url(#wobble);
+  animation: stroke-breathe 2.2s ease-in-out infinite, stroke-glow 4s ease-in-out infinite;
+}
+
+@keyframes stroke-breathe {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.72; }
+}
+@keyframes stroke-glow {
+  0%, 100% { stroke: rgba(11,11,18,1); }
+  50% { stroke: rgba(11,11,18,0.78); }
+}
+
+/* ── Star decoration ── */
+.star-saturn {
+  fill: none;
+  stroke: rgba(11,11,18,0.85);
+  stroke-width: 3.2;
+  vector-effect: non-scaling-stroke;
+  transform-origin: center;
+  transform: rotate(-18deg);
+}
+.star-sparkle {
+  fill: rgba(251,191,36,0.95);
+  stroke: rgba(11,11,18,0.9);
+  stroke-width: 3.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+/* ── Timer danger pulse ── */
+.timer-danger {
+  animation: timer-pulse 0.55s ease-in-out infinite;
+  color: #ef4444;
+}
+
+/* ── Arcade title text-stroke ── */
+.arcade-title {
+  -webkit-text-stroke: 3px #0b0b12;
+  paint-order: stroke fill;
+  text-shadow: 5px 5px 0 rgba(0,0,0,0.5);
+}
+
+/* ── Result stagger ── */
+.result-item:nth-child(1) { animation-delay: 0ms; }
+.result-item:nth-child(2) { animation-delay: 100ms; }
+.result-item:nth-child(3) { animation-delay: 200ms; }
+.result-item:nth-child(4) { animation-delay: 300ms; }
+
+/* ── Wiggle on hover for vote buttons ── */
+@keyframes wiggle {
+  0%,100% { transform: rotate(0deg) scale(1); }
+  25% { transform: rotate(-1.5deg) scale(1.02); }
+  75% { transform: rotate(1.5deg) scale(1.02); }
+}
+.vote-option:hover:not(:disabled) {
+  animation: wiggle 0.3s ease-in-out;
+}
+@keyframes border-only-wobble {
+  0%, 100% { border-radius: 20px; }
+  25%  { border-radius: 22px 17px 21px 18px; }
+  50%  { border-radius: 17px 21px 19px 22px; }
+  75%  { border-radius: 21px 18px 17px 20px; }
+}
+.vote-option { animation: border-only-wobble 3.2s ease-in-out infinite; }
+.result-item { animation: border-only-wobble 4s ease-in-out infinite; }
+
+/* ── Scanlines on background ── */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 3px,
+    rgba(0,0,0,0.04) 3px,
+    rgba(0,0,0,0.04) 4px
+  );
+  z-index: 0;
+}
+
+/* ── Input base style (matches main branch exactly) ── */
+.input-arcade {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 16px;
+  border: 4px solid #0b0b12;
+  background: rgba(255,255,255,0.9);
+  color: #0b0b12;
+  font-size: 16px;
+  outline: none;
+  box-shadow: 6px 6px 0 rgba(0,0,0,0.25);
+  font-family: "Fredoka", ui-rounded, system-ui, sans-serif;
+  font-weight: 600;
+  transition: box-shadow 120ms ease;
+}
+.input-arcade::placeholder {
+  color: rgba(11,11,18,0.35);
+  font-weight: 400;
+}
+.input-arcade:focus {
+  box-shadow: 6px 6px 0 rgba(0,0,0,0.25), 0 0 0 5px rgba(77,215,255,0.35);
+}
+
+/* ── Blink animation for waiting states ── */
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+.blink { animation: blink 1.2s ease-in-out infinite; }
+
+/* ── Score pop animation ── */
+@keyframes score-pop {
+  0% { transform: scale(0.5) rotate(-8deg); opacity: 0; }
+  60% { transform: scale(1.15) rotate(3deg); opacity: 1; }
+  100% { transform: scale(1) rotate(0deg); opacity: 1; }
+}
+.score-pop { animation: score-pop 0.5s cubic-bezier(0.2,0.9,0.2,1) both; }
+
+/* ── Player row (matches main branch .player) ── */
+.player-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 4px solid rgba(11,11,18,0.55);
+  border-radius: 16px;
+  background: rgba(255,255,255,0.55);
+  box-shadow: 6px 6px 0 rgba(0,0,0,0.18);
+}
+
+/* ── Wobbly text (SVG displacement filter) ── */
+.wobble-text {
+  display: inline-block;
+  filter: url(#wobble-text);
+}
+
+/* ── Wobbly border elements (border-radius morph + micro-translate) ── */
+@keyframes item-wobble {
+  0%, 100% { border-radius: 16px; transform: translate(0, 0); }
+  20%  { border-radius: 18px 14px 17px 15px; transform: translate(-0.4px, 0.3px); }
+  40%  { border-radius: 14px 17px 16px 18px; transform: translate(0.4px, -0.3px); }
+  60%  { border-radius: 17px 15px 14px 16px; transform: translate(-0.3px, -0.4px); }
+  80%  { border-radius: 15px 18px 15px 14px; transform: translate(0.3px, 0.4px); }
+}
+.player-row {
+  animation: item-wobble 3.8s ease-in-out infinite;
+}
+.input-arcade {
+  animation: item-wobble 4.4s ease-in-out infinite;
+}
+.badge-host, .badge-you {
+  animation: item-wobble 5s ease-in-out infinite;
+}
+
+/* ── Star jitter (CSS transform — no filter, always works) ── */
+@keyframes star-jitter {
+  0%, 100% { transform: translate(0, 0) rotate(0deg) scale(1); }
+  12%  { transform: translate(0.6px, -0.4px) rotate(0.5deg) scale(1.01); }
+  25%  { transform: translate(-0.5px, 0.6px) rotate(-0.3deg) scale(0.99); }
+  38%  { transform: translate(0.7px, -0.3px) rotate(0.6deg) scale(1.01); }
+  50%  { transform: translate(-0.4px, -0.6px) rotate(-0.4deg) scale(1); }
+  62%  { transform: translate(0.5px, 0.5px) rotate(0.3deg) scale(0.99); }
+  75%  { transform: translate(-0.7px, 0.3px) rotate(-0.5deg) scale(1.01); }
+  88%  { transform: translate(0.3px, -0.5px) rotate(0.4deg) scale(1); }
+}
+.star-wobble-group {
+  animation: star-jitter 2s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+/* ── Confetti burst (CSS custom-property per-particle) ── */
+@keyframes confetti-fly {
+  0%   { transform: translate(0, 0) scale(1.2) rotate(0deg); opacity: 1; }
+  100% { transform: translate(var(--tx, 60px), var(--ty, -100px)) scale(0.15) rotate(var(--tr, 360deg)); opacity: 0; }
+}
+
+/* ── Mode-exit: buttons fade/shrink out when a mode is selected ── */
+@keyframes mode-exit {
+  from { opacity: 1; transform: scale(1) translateY(0px); }
+  to   { opacity: 0; transform: scale(0.88) translateY(6px); }
+}
+.animate-mode-exit {
+  animation: mode-exit 180ms ease-in both;
+  pointer-events: none;
+}
+
+/* ── Toast notification ── */
+.toast-pill {
+  position: fixed;
+  bottom: 28px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 100;
+  background: #0b0b12;
+  color: #fff7e8;
+  border: 4px solid #0b0b12;
+  border-radius: 999px;
+  padding: 8px 20px;
+  font-family: "Bungee", system-ui, sans-serif;
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  box-shadow: 6px 6px 0 rgba(0,0,0,0.5);
+  animation: player-join 360ms cubic-bezier(0.2,0.9,0.2,1) both;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* ── Badge (HOST / YOU — matches main branch .badge) ── */
+.badge-host {
+  font-size: 12px;
+  color: #070611;
+  background: #fbbf24;
+  border: 3px solid rgba(11,11,18,0.65);
+  border-radius: 999px;
+  padding: 2px 8px;
+  box-shadow: 3px 3px 0 rgba(0,0,0,0.18);
+  font-family: "Fredoka", ui-rounded, system-ui, sans-serif;
+  font-weight: 700;
+}
+.badge-you {
+  font-size: 12px;
+  color: rgba(11,11,18,0.6);
+  background: rgba(255,255,255,0.7);
+  border: 3px solid rgba(11,11,18,0.3);
+  border-radius: 999px;
+  padding: 2px 8px;
+  box-shadow: 2px 2px 0 rgba(0,0,0,0.1);
+  font-family: "Fredoka", ui-rounded, system-ui, sans-serif;
+  font-weight: 700;
+}

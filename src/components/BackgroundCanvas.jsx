@@ -1,12 +1,30 @@
 "use client";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, memo } from "react";
 
-const BLOBS = [
+const BLOB_DEFS = [
   { x: 120, y: 120, r: 150, vx: 0.18, vy: 0.12, c: "rgba(255,77,216,0.18)" },
   { x: 520, y: 180, r: 180, vx: -0.14, vy: 0.16, c: "rgba(77,215,255,0.16)" },
   { x: 260, y: 520, r: 220, vx: 0.12, vy: -0.15, c: "rgba(124,92,255,0.16)" },
   { x: 820, y: 560, r: 170, vx: -0.16, vy: -0.11, c: "rgba(251,191,36,0.10)" },
 ];
+
+// Pre-render each blob to an offscreen canvas once — drawImage is a GPU blit
+function makeBlobSprites() {
+  return BLOB_DEFS.map((def) => {
+    const oc = document.createElement("canvas");
+    oc.width = def.r * 2;
+    oc.height = def.r * 2;
+    const octx = oc.getContext("2d");
+    const grad = octx.createRadialGradient(def.r, def.r, 0, def.r, def.r, def.r);
+    grad.addColorStop(0, def.c);
+    grad.addColorStop(1, "rgba(0,0,0,0)");
+    octx.fillStyle = grad;
+    octx.beginPath();
+    octx.arc(def.r, def.r, def.r, 0, Math.PI * 2);
+    octx.fill();
+    return { ...def, sprite: oc };
+  });
+}
 
 function makeConfetti() {
   const colors = ["#ff4dd8", "#4dd7ff", "#fbbf24", "#7c5cff", "#22c55e"];
@@ -21,73 +39,64 @@ function makeConfetti() {
   }));
 }
 
-function makeDoodles() {
-  const w = typeof window !== "undefined" ? window.innerWidth : 1200;
-  const h = typeof window !== "undefined" ? window.innerHeight : 800;
-  const colors = ["#ff4dd8", "#4dd7ff", "#fbbf24", "#7c5cff", "#22c55e"];
-  return Array.from({ length: 9 }, (_, i) => ({
+// Linear grain — no sin/cos per dot per frame
+function makeGrain(w, h) {
+  const count = Math.floor((w * h) / 18000);
+  return Array.from({ length: count }, () => ({
     x: Math.random() * w,
     y: Math.random() * h,
-    width: 220 + Math.random() * 260,
-    height: 38 + Math.random() * 34,
-    speed: 0.12 + Math.random() * 0.12,
-    color: colors[i % colors.length],
-    knots: Array.from({ length: 6 }, (__, k) => ({
-      t: k / 5,
-      phase: Math.random() * Math.PI * 2,
-      amp: 0.6 + Math.random() * 0.6,
-    })),
-    seed: Math.random() * 1000,
-    vx: (Math.random() < 0.5 ? -1 : 1) * (0.22 + Math.random() * 0.22),
-    vy: (Math.random() < 0.5 ? -1 : 1) * (0.18 + Math.random() * 0.18),
+    vx: (Math.random() - 0.5) * 0.5,
+    vy: (Math.random() - 0.5) * 0.5,
   }));
 }
 
-export default function BackgroundCanvas() {
+function BackgroundCanvas() {
   const canvasRef = useRef(null);
-  const stateRef = useRef(null);
 
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
 
-    const blobs = BLOBS.map((b) => ({ ...b }));
+    const blobs = makeBlobSprites();
     const confetti = makeConfetti();
-    const doodles = makeDoodles();
-    let pointer = { x: window.innerWidth / 2, y: window.innerHeight / 2 };
+    let grain = [];
+    let pointer = { x: 0, y: 0 };
     let rafId;
 
-    stateRef.current = { blobs, confetti, doodles };
+    // Cached geometry — rebuilt only on resize, never read inside RAF
+    let w = 0, h = 0, dpr = 1, bgGradient = null;
 
-    function resize() {
-      const dpr = Math.max(1, Math.min(2, window.devicePixelRatio || 1));
-      canvas.width = Math.floor(window.innerWidth * dpr);
-      canvas.height = Math.floor(window.innerHeight * dpr);
+    function buildCache() {
+      dpr = Math.max(1, Math.min(2, window.devicePixelRatio || 1));
+      w = window.innerWidth;
+      h = window.innerHeight;
+      canvas.width = Math.floor(w * dpr);
+      canvas.height = Math.floor(h * dpr);
       canvas.style.width = "100%";
       canvas.style.height = "100%";
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      bgGradient = ctx.createLinearGradient(0, 0, 0, h);
+      bgGradient.addColorStop(0, "#1b1145");
+      bgGradient.addColorStop(1, "#2a1b6a");
+      grain = makeGrain(w, h);
     }
 
     function onPointer(e) { pointer = { x: e.clientX, y: e.clientY }; }
 
-    resize();
-    window.addEventListener("resize", resize);
+    buildCache();
+    pointer = { x: w / 2, y: h / 2 };
+    window.addEventListener("resize", buildCache);
     window.addEventListener("pointermove", onPointer);
 
     function draw(timeMs) {
-      const w = window.innerWidth;
-      const h = window.innerHeight;
       ctx.clearRect(0, 0, w, h);
 
-      // Base gradient
-      const g = ctx.createLinearGradient(0, 0, 0, h);
-      g.addColorStop(0, "#1b1145");
-      g.addColorStop(1, "#2a1b6a");
-      ctx.fillStyle = g;
+      // Background — cached gradient, no allocation
+      ctx.fillStyle = bgGradient;
       ctx.fillRect(0, 0, w, h);
 
-      // Blobs
+      // Blobs — drawImage is a GPU texture blit, zero JS gradient work
       const px = pointer.x / Math.max(1, w) - 0.5;
       const py = pointer.y / Math.max(1, h) - 0.5;
       for (const b of blobs) {
@@ -97,40 +106,32 @@ export default function BackgroundCanvas() {
         if (b.y < -b.r) b.y = h + b.r;
         if (b.y > h + b.r) b.y = -b.r;
         const ox = px * 18, oy = py * 18;
-        const rad = ctx.createRadialGradient(b.x+ox,b.y+oy,0,b.x+ox,b.y+oy,b.r);
-        rad.addColorStop(0, b.c);
-        rad.addColorStop(1, "rgba(0,0,0,0)");
-        ctx.fillStyle = rad;
-        ctx.beginPath();
-        ctx.arc(b.x+ox, b.y+oy, b.r, 0, Math.PI*2);
-        ctx.fill();
+        ctx.drawImage(b.sprite, b.x + ox - b.r, b.y + oy - b.r);
       }
 
-
-      // Confetti
+      // Confetti — 1 save/restore pair + setTransform replaces 48 pairs
       ctx.save();
       ctx.globalAlpha = 0.55;
       for (const p of confetti) {
         p.y += p.speed;
-        if (p.y > h+20) p.y = -20;
-        const sway = Math.sin(timeMs/700+p.x*0.01)*p.drift;
-        const cx = (p.x+sway+w)%w;
-        ctx.save();
-        ctx.translate(cx, p.y);
-        ctx.rotate(Math.sin(timeMs/900+p.rot)*0.6);
+        if (p.y > h + 20) p.y = -20;
+        const sway = Math.sin(timeMs / 700 + p.x * 0.01) * p.drift;
+        const cx = (p.x + sway + w) % w;
+        const angle = Math.sin(timeMs / 900 + p.rot) * 0.6;
+        const c = Math.cos(angle), s = Math.sin(angle);
+        ctx.setTransform(c * dpr, s * dpr, -s * dpr, c * dpr, cx * dpr, p.y * dpr);
         ctx.fillStyle = p.color;
-        ctx.fillRect(-p.size/2,-p.size/2,p.size,p.size*0.55);
-        ctx.restore();
+        ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.55);
       }
       ctx.restore();
 
-      // Grain
-      const grainCount = Math.floor((w*h)/18000);
+      // Grain — linear movement, no trig
       ctx.fillStyle = "rgba(255,255,255,0.05)";
-      for (let i = 0; i < grainCount; i++) {
-        const gx = (Math.sin(i*999+timeMs/900)*0.5+0.5)*w;
-        const gy = (Math.cos(i*777+timeMs/800)*0.5+0.5)*h;
-        ctx.fillRect(gx,gy,1,1);
+      for (const g of grain) {
+        g.x += g.vx; g.y += g.vy;
+        if (g.x < 0) g.x = w; else if (g.x > w) g.x = 0;
+        if (g.y < 0) g.y = h; else if (g.y > h) g.y = 0;
+        ctx.fillRect(g.x, g.y, 1, 1);
       }
 
       rafId = requestAnimationFrame(draw);
@@ -140,7 +141,7 @@ export default function BackgroundCanvas() {
 
     return () => {
       cancelAnimationFrame(rafId);
-      window.removeEventListener("resize", resize);
+      window.removeEventListener("resize", buildCache);
       window.removeEventListener("pointermove", onPointer);
     };
   }, []);
@@ -153,3 +154,5 @@ export default function BackgroundCanvas() {
     />
   );
 }
+
+export default memo(BackgroundCanvas);

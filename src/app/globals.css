@@ -14,7 +14,7 @@
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260' viewBox='0 0 260 260'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='260' height='260' filter='url(%23n)' opacity='.35'/%3E%3C/svg%3E");
   background-size: 260px 260px;
   mix-blend-mode: multiply;
-  animation: grain-drift 9s linear infinite;
+  /* grain-drift removed: background-position forces paint every frame */
   border-radius: inherit;
 }
 
@@ -87,10 +87,10 @@
   animation: wiggle 0.3s ease-in-out;
 }
 @keyframes border-only-wobble {
-  0%, 100% { border-radius: 20px; }
-  25%  { border-radius: 22px 17px 21px 18px; }
-  50%  { border-radius: 17px 21px 19px 22px; }
-  75%  { border-radius: 21px 18px 17px 20px; }
+  0%, 100% { transform: translate(0, 0); }
+  25%  { transform: translate(-0.5px,  0.3px); }
+  50%  { transform: translate( 0.4px, -0.3px); }
+  75%  { transform: translate(-0.3px,  0.4px); }
 }
 .vote-option { animation: border-only-wobble 3.2s ease-in-out infinite; }
 .result-item { animation: border-only-wobble 4s ease-in-out infinite; }
@@ -170,11 +170,11 @@ body::after {
 
 /* ── Wobbly border elements (border-radius morph + micro-translate) ── */
 @keyframes item-wobble {
-  0%, 100% { border-radius: 16px; transform: translate(0, 0); }
-  20%  { border-radius: 18px 14px 17px 15px; transform: translate(-0.4px, 0.3px); }
-  40%  { border-radius: 14px 17px 16px 18px; transform: translate(0.4px, -0.3px); }
-  60%  { border-radius: 17px 15px 14px 16px; transform: translate(-0.3px, -0.4px); }
-  80%  { border-radius: 15px 18px 15px 14px; transform: translate(0.3px, 0.4px); }
+  0%, 100% { transform: translate(0, 0); }
+  20%  { transform: translate(-0.4px,  0.3px); }
+  40%  { transform: translate( 0.4px, -0.3px); }
+  60%  { transform: translate(-0.3px, -0.4px); }
+  80%  { transform: translate( 0.3px,  0.4px); }
 }
 .player-row {
   animation: item-wobble 3.8s ease-in-out infinite;

@@ -39,8 +39,8 @@ module.exports = {
           "75%": { borderRadius: "22px 14px 26px 12px" },
         },
         "card-breathe": {
-          "0%, 100%": { boxShadow: "10px 10px 0 rgba(0,0,0,0.55), 0 18px 55px rgba(0,0,0,0.35)" },
-          "50%": { boxShadow: "15px 20px 0 rgba(0,0,0,0.48), 0 32px 80px rgba(0,0,0,0.28)" },
+          "0%, 100%": { opacity: "1" },
+          "50%": { opacity: "0.94" },
         },
         stamp: {
           "0%":   { transform: "scale(2.8) rotate(-8deg)", opacity: "0" },
@@ -52,10 +52,6 @@ module.exports = {
           "0%":   { transform: "translateY(22px) scale(0.72)", opacity: "0" },
           "60%":  { transform: "translateY(-5px) scale(1.05)", opacity: "1" },
           "100%": { transform: "translateY(0) scale(1)", opacity: "1" },
-        },
-        "grain-drift": {
-          from: { backgroundPosition: "0 0" },
-          to: { backgroundPosition: "260px 180px" },
         },
         twinkle: {
           "0%, 100%": { opacity: "0.92", transform: "scale(1) rotate(-0.6deg)" },
@@ -109,11 +105,10 @@ module.exports = {
       },
       animation: {
         floaty: "floaty 4.2s ease-in-out infinite",
-        "card-warp": "card-warp 3.2s ease-in-out infinite",
+        "card-warp": "card-warp 7s ease-in-out infinite",
         "card-breathe": "card-breathe 4.2s ease-in-out infinite",
         stamp: "stamp 0.38s cubic-bezier(0.2,0.9,0.2,1) both",
         "player-join": "player-join 360ms cubic-bezier(0.2,0.9,0.2,1) both",
-        "grain-drift": "grain-drift 9s linear infinite",
         twinkle: "twinkle 2.2s ease-in-out infinite",
         "join-pop": "join-pop 520ms cubic-bezier(0.2,0.9,0.2,1) 1",
         "lobby-in": "lobby-in 420ms ease-out 1",

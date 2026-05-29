@@ -1,0 +1,90 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@import url('https://fonts.googleapis.com/css2?family=Bungee&family=Fredoka:wght@400;600;700&display=swap');
+
+/* Paper grain on card */
+.card-grain::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.16;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260' viewBox='0 0 260 260'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='260' height='260' filter='url(%23n)' opacity='.35'/%3E%3C/svg%3E");
+  background-size: 260px 260px;
+  mix-blend-mode: multiply;
+  animation: grain-drift 9s linear infinite;
+  border-radius: inherit;
+}
+
+/* Halftone dot overlay */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.35;
+  background-image: radial-gradient(rgba(255,255,255,0.18) 1.2px, transparent 1.3px);
+  background-size: 18px 18px;
+  mix-blend-mode: overlay;
+  z-index: 0;
+}
+
+/* SVG wobble filter frame */
+.frame-stroke {
+  fill: rgba(255,255,255,0.2);
+  stroke: #0b0b12;
+  stroke-width: 8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+  filter: url(#wobble);
+  animation: stroke-breathe 3.8s ease-in-out infinite, stroke-glow 6.2s ease-in-out infinite;
+}
+
+@keyframes stroke-breathe {
+  0%, 100% { stroke-width: 8; opacity: 1; }
+  50% { stroke-width: 8.25; opacity: 0.97; }
+}
+
+@keyframes stroke-glow {
+  0%, 100% { stroke: rgba(11,11,18,1); }
+  50% { stroke: rgba(11,11,18,0.92); }
+}
+
+.star-saturn {
+  fill: none;
+  stroke: rgba(11,11,18,0.85);
+  stroke-width: 3.2;
+  vector-effect: non-scaling-stroke;
+  transform-origin: center;
+  transform: rotate(-18deg);
+}
+
+.star-sparkle {
+  fill: rgba(251,191,36,0.95);
+  stroke: rgba(11,11,18,0.9);
+  stroke-width: 3.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+/* Timer danger pulse */
+.timer-danger {
+  animation: timer-pulse 0.6s ease-in-out infinite;
+  color: #ef4444;
+}
+
+/* Vote button active state */
+.vote-btn-selected {
+  ring: 4px solid #4dd7ff;
+  transform: scale(1.03);
+}
+
+/* Answer card reveal stagger */
+.result-item:nth-child(1) { animation-delay: 0ms; }
+.result-item:nth-child(2) { animation-delay: 120ms; }
+.result-item:nth-child(3) { animation-delay: 240ms; }
+.result-item:nth-child(4) { animation-delay: 360ms; }

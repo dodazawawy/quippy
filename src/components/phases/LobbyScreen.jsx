@@ -9,6 +9,7 @@ const PACK_OPTIONS = [
   { value: "gaming", label: "Gaming" },
   { value: "movies", label: "Movies" },
   { value: "tech", label: "Tech" },
+  { value: "fillblank", label: "Fill in the Blank" },
 ];
 
 function SettingRow({ label, value, onChange, options }) {
@@ -63,7 +64,7 @@ export default function LobbyScreen({ state, socketId, onStart, onConfigure, onL
       </div>
 
       {/* ── Mode badge ── */}
-      <div className="flex items-center gap-2 mb-4">
+      <div className="text-center mb-4">
         <span className={[
           "font-fredoka font-bold text-sm px-3 py-1 rounded-full border-4 border-ink shadow-[3px_3px_0_rgba(0,0,0,0.2)]",
           gameMode === "quiplash" ? "bg-quippy-pink text-white" : "bg-quippy-purple text-white",
@@ -71,6 +72,7 @@ export default function LobbyScreen({ state, socketId, onStart, onConfigure, onL
           {gameMode === "quiplash" ? "Quiplash" : "Classic"} · {totalRounds} rounds
         </span>
       </div>
+
 
       {error && (
         <p className="font-fredoka font-semibold text-red-600 text-sm mb-3 bg-red-50 border-4 border-red-200 rounded-2xl px-3 py-2" role="alert">
@@ -105,7 +107,7 @@ export default function LobbyScreen({ state, socketId, onStart, onConfigure, onL
                 label="Rounds"
                 value={totalRounds}
                 onChange={(v) => configure({ totalRounds: v })}
-                options={[{ value: 3, label: "3" }, { value: 5, label: "5" }, { value: 7, label: "7" }]}
+                options={[{ value: 1, label: "1" }, { value: 3, label: "3" }, { value: 5, label: "5" }, { value: 7, label: "7" }]}
               />
               <SettingRow
                 label="Answer Timer"

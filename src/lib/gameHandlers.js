@@ -27,6 +27,9 @@ const ROUND_SUMMARY_DURATION = 8;
 // roomCode -> room object
 const rooms = new Map();
 
+// roomCode -> setTimeout handle — grace period before deleting an empty room
+const emptyRoomTimers = new Map();
+
 // reconnect token -> { roomCode, socketId (current), stableId }
 // We keep a per-player stable ID separate from socket.id so reconnect works
 const playerTokens = new Map(); // token -> { roomCode, stableId }
@@ -530,17 +533,18 @@ function startRoundSummary(io, roomCode) {
   const room = rooms.get(roomCode);
   if (!room) return;
 
+  if (room.round >= room.totalRounds) {
+    startGameOver(io, roomCode);
+    return;
+  }
+
   room.phase = "roundSummary";
   room.timeLeft = ROUND_SUMMARY_DURATION;
 
   broadcast(io, roomCode);
   startTimer(io, roomCode, ROUND_SUMMARY_DURATION, () => {
-    if (room.round >= room.totalRounds) {
-      startGameOver(io, roomCode);
-    } else {
-      room.round += 1;
-      startNewRound(io, roomCode);
-    }
+    room.round += 1;
+    startNewRound(io, roomCode);
   });
 }
 
@@ -668,10 +672,10 @@ function createGameHandlers(io) {
       const { gameMode, totalRounds, answerTimer, votingTimer, promptPack } = config || {};
 
       if (gameMode && ["classic", "quiplash"].includes(gameMode)) room.gameMode = gameMode;
-      if ([3, 5, 7].includes(Number(totalRounds))) room.totalRounds = Number(totalRounds);
+      if ([1, 3, 5, 7].includes(Number(totalRounds))) room.totalRounds = Number(totalRounds);
       if ([30, 60, 90].includes(Number(answerTimer))) room.answerTimer = Number(answerTimer);
       if ([15, 30, 45].includes(Number(votingTimer))) room.votingTimer = Number(votingTimer);
-      if (promptPack && ["general", "internet", "school", "gaming", "movies", "tech"].includes(promptPack)) {
+      if (promptPack && ["general", "internet", "school", "gaming", "movies", "tech", "fillblank"].includes(promptPack)) {
         room.promptPack = promptPack;
       }
 
@@ -894,6 +898,12 @@ function createGameHandlers(io) {
       const newToken = generateId(20);
       playerTokens.set(newToken, { roomCode, stableId });
 
+      // Cancel empty-room grace timer if it was running
+      if (emptyRoomTimers.has(roomCode)) {
+        clearTimeout(emptyRoomTimers.get(roomCode));
+        emptyRoomTimers.delete(roomCode);
+      }
+
       socket.join(roomCode);
       socket.data.roomCode = roomCode;
 
@@ -968,8 +978,15 @@ function createGameHandlers(io) {
 
       if (stillConnected.length === 0) {
         clearRoomTimer(room);
-        rooms.delete(roomCode);
-        console.log(`[room] deleted ${roomCode} (empty)`);
+        const t = setTimeout(() => {
+          if (rooms.has(roomCode)) {
+            rooms.delete(roomCode);
+            emptyRoomTimers.delete(roomCode);
+            console.log(`[room] deleted ${roomCode} (empty after grace period)`);
+          }
+        }, 30_000);
+        emptyRoomTimers.set(roomCode, t);
+        console.log(`[room] ${roomCode} empty — grace period started`);
         return;
       }
 

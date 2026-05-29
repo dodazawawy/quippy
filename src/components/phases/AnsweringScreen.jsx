@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import Button from "../Button";
+import PromptText from "../PromptText";
 
 export default function AnsweringScreen({ state, socketId, onSubmit, onPause, onResume }) {
   const [answer, setAnswer] = useState("");
@@ -36,8 +37,8 @@ export default function AnsweringScreen({ state, socketId, onSubmit, onPause, on
         )}
       </div>
       {/* ── Prompt box ── */}
-      <div className="my-4 px-5 py-4 bg-ink rounded-2xl border-4 border-ink shadow-[6px_6px_0_rgba(0,0,0,0.35)]">
-        <p className="font-fredoka font-bold text-xl text-paper leading-snug">{state.prompt}</p>
+      <div className="my-4 mx-2 px-5 py-4 bg-ink rounded-2xl shadow-[4px_4px_0_rgba(0,0,0,0.3)]">
+        <PromptText text={state.prompt} className="font-fredoka font-bold text-xl text-paper leading-snug" />
       </div>
 
       {done ? (
@@ -55,7 +56,7 @@ export default function AnsweringScreen({ state, socketId, onSubmit, onPause, on
                 <span
                   key={p.id}
                   className={[
-                    "font-fredoka font-bold text-xs px-3 py-1 rounded-full border-4 transition-all",
+                    "font-fredoka font-bold text-xs px-3 py-1 rounded-full border-2 transition-all",
                     isDone
                       ? "bg-quippy-green text-white border-green-700 shadow-[2px_2px_0_rgba(0,0,0,0.2)]"
                       : "bg-white/40 border-ink/20 text-ink/40 blink",
@@ -68,7 +69,7 @@ export default function AnsweringScreen({ state, socketId, onSubmit, onPause, on
           </div>
         </div>
       ) : (
-        <form onSubmit={handleSubmit} className="grid gap-2">
+        <form onSubmit={handleSubmit} className="grid gap-2 mx-2">
           <textarea
             placeholder="Type your funniest answer..."
             maxLength={200}
@@ -79,7 +80,7 @@ export default function AnsweringScreen({ state, socketId, onSubmit, onPause, on
             style={{ borderRadius: "16px" }}
           />
           <div className="flex items-center justify-between">
-            <span className="font-fredoka font-semibold text-xs text-ink/35">{answer.length}/200</span>
+            <span className="font-fredoka font-semibold text-xs text-ink/35 ml-2">{answer.length}/200</span>
             {localError && (
               <span className="font-fredoka font-bold text-red-600 text-xs animate-shake">{localError}</span>
             )}

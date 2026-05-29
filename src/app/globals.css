@@ -31,9 +31,9 @@ body::before {
   z-index: 0;
 }
 
-/* ── SVG wobble frame ── */
+/* ── SVG wobble frame — fill = paper color so the background wobbles with the border ── */
 .frame-stroke {
-  fill: rgba(255,255,255,0.2);
+  fill: #fff7e8;
   stroke: #0b0b12;
   stroke-width: 8;
   stroke-linecap: round;

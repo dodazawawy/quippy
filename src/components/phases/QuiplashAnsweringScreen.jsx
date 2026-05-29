@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import Button from "../Button";
+import PromptText from "../PromptText";
 
 export default function QuiplashAnsweringScreen({ state, socketId, onSubmit, onPause, onResume }) {
   const [answer, setAnswer] = useState("");
@@ -43,7 +44,7 @@ export default function QuiplashAnsweringScreen({ state, socketId, onSubmit, onP
       {myPrompt ? (
         <div className="my-4 mx-2 px-5 py-4 bg-ink rounded-2xl shadow-[4px_4px_0_rgba(0,0,0,0.3)]">
           <p className="font-fredoka font-semibold text-[11px] text-white/40 uppercase tracking-widest mb-1.5">Your prompt</p>
-          <p className="font-fredoka font-bold text-xl text-paper leading-snug">{myPrompt}</p>
+          <PromptText text={myPrompt} className="font-fredoka font-bold text-xl text-paper leading-snug" />
         </div>
       ) : (
         <div className="my-4 px-5 py-4 rounded-2xl border-2 border-dashed border-ink/25 bg-white/30">

@@ -9,6 +9,7 @@ const PACK_OPTIONS = [
   { value: "gaming", label: "Gaming" },
   { value: "movies", label: "Movies" },
   { value: "tech", label: "Tech" },
+  { value: "fillblank", label: "Fill in the Blank" },
 ];
 
 function SettingRow({ label, value, onChange, options }) {
@@ -106,7 +107,7 @@ export default function LobbyScreen({ state, socketId, onStart, onConfigure, onL
                 label="Rounds"
                 value={totalRounds}
                 onChange={(v) => configure({ totalRounds: v })}
-                options={[{ value: 3, label: "3" }, { value: 5, label: "5" }, { value: 7, label: "7" }]}
+                options={[{ value: 1, label: "1" }, { value: 3, label: "3" }, { value: 5, label: "5" }, { value: 7, label: "7" }]}
               />
               <SettingRow
                 label="Answer Timer"

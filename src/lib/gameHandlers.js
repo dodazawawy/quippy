@@ -672,10 +672,10 @@ function createGameHandlers(io) {
       const { gameMode, totalRounds, answerTimer, votingTimer, promptPack } = config || {};
 
       if (gameMode && ["classic", "quiplash"].includes(gameMode)) room.gameMode = gameMode;
-      if ([3, 5, 7].includes(Number(totalRounds))) room.totalRounds = Number(totalRounds);
+      if ([1, 3, 5, 7].includes(Number(totalRounds))) room.totalRounds = Number(totalRounds);
       if ([30, 60, 90].includes(Number(answerTimer))) room.answerTimer = Number(answerTimer);
       if ([15, 30, 45].includes(Number(votingTimer))) room.votingTimer = Number(votingTimer);
-      if (promptPack && ["general", "internet", "school", "gaming", "movies", "tech"].includes(promptPack)) {
+      if (promptPack && ["general", "internet", "school", "gaming", "movies", "tech", "fillblank"].includes(promptPack)) {
         room.promptPack = promptPack;
       }
 

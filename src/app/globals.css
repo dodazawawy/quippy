@@ -2,15 +2,15 @@
 @tailwind components;
 @tailwind utilities;
 
-@import url('https://fonts.googleapis.com/css2?family=Bungee&family=Fredoka:wght@400;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Bungee&family=Bungee+Inline&family=Fredoka:wght@400;600;700&display=swap');
 
-/* Paper grain on card */
+/* ── Paper grain on card ── */
 .card-grain::before {
   content: "";
   position: absolute;
   inset: 0;
   pointer-events: none;
-  opacity: 0.16;
+  opacity: 0.12;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260' viewBox='0 0 260 260'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='260' height='260' filter='url(%23n)' opacity='.35'/%3E%3C/svg%3E");
   background-size: 260px 260px;
   mix-blend-mode: multiply;
@@ -18,22 +18,22 @@
   border-radius: inherit;
 }
 
-/* Halftone dot overlay */
+/* ── Halftone dot overlay ── */
 body::before {
   content: "";
   position: fixed;
   inset: 0;
   pointer-events: none;
-  opacity: 0.35;
-  background-image: radial-gradient(rgba(255,255,255,0.18) 1.2px, transparent 1.3px);
+  opacity: 0.28;
+  background-image: radial-gradient(rgba(255,255,255,0.22) 1.2px, transparent 1.3px);
   background-size: 18px 18px;
   mix-blend-mode: overlay;
   z-index: 0;
 }
 
-/* SVG wobble filter frame */
+/* ── SVG wobble frame ── */
 .frame-stroke {
-  fill: rgba(255,255,255,0.2);
+  fill: rgba(255,255,255,0.15);
   stroke: #0b0b12;
   stroke-width: 8;
   stroke-linecap: round;
@@ -45,14 +45,14 @@ body::before {
 
 @keyframes stroke-breathe {
   0%, 100% { stroke-width: 8; opacity: 1; }
-  50% { stroke-width: 8.25; opacity: 0.97; }
+  50% { stroke-width: 8.5; opacity: 0.96; }
 }
-
 @keyframes stroke-glow {
   0%, 100% { stroke: rgba(11,11,18,1); }
-  50% { stroke: rgba(11,11,18,0.92); }
+  50% { stroke: rgba(11,11,18,0.88); }
 }
 
+/* ── Star decoration ── */
 .star-saturn {
   fill: none;
   stroke: rgba(11,11,18,0.85);
@@ -61,7 +61,6 @@ body::before {
   transform-origin: center;
   transform: rotate(-18deg);
 }
-
 .star-sparkle {
   fill: rgba(251,191,36,0.95);
   stroke: rgba(11,11,18,0.9);
@@ -71,20 +70,68 @@ body::before {
   vector-effect: non-scaling-stroke;
 }
 
-/* Timer danger pulse */
+/* ── Timer danger pulse ── */
 .timer-danger {
-  animation: timer-pulse 0.6s ease-in-out infinite;
+  animation: timer-pulse 0.55s ease-in-out infinite;
   color: #ef4444;
 }
 
-/* Vote button active state */
-.vote-btn-selected {
-  ring: 4px solid #4dd7ff;
-  transform: scale(1.03);
+/* ── Arcade title text-stroke ── */
+.arcade-title {
+  -webkit-text-stroke: 3px #0b0b12;
+  paint-order: stroke fill;
+  text-shadow: 5px 5px 0 rgba(0,0,0,0.5);
 }
 
-/* Answer card reveal stagger */
+/* ── Result stagger ── */
 .result-item:nth-child(1) { animation-delay: 0ms; }
-.result-item:nth-child(2) { animation-delay: 120ms; }
-.result-item:nth-child(3) { animation-delay: 240ms; }
-.result-item:nth-child(4) { animation-delay: 360ms; }
+.result-item:nth-child(2) { animation-delay: 100ms; }
+.result-item:nth-child(3) { animation-delay: 200ms; }
+.result-item:nth-child(4) { animation-delay: 300ms; }
+
+/* ── Wiggle on hover for vote buttons ── */
+@keyframes wiggle {
+  0%,100% { transform: rotate(0deg) scale(1); }
+  25% { transform: rotate(-1.5deg) scale(1.02); }
+  75% { transform: rotate(1.5deg) scale(1.02); }
+}
+.vote-option:hover:not(:disabled) {
+  animation: wiggle 0.3s ease-in-out;
+}
+
+/* ── Scanlines on background ── */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 3px,
+    rgba(0,0,0,0.04) 3px,
+    rgba(0,0,0,0.04) 4px
+  );
+  z-index: 0;
+}
+
+/* ── Input focus ring arcade ── */
+.input-arcade:focus {
+  box-shadow: 6px 6px 0 rgba(0,0,0,0.3), 0 0 0 5px rgba(255,77,216,0.4), inset 0 0 0 2px rgba(255,77,216,0.2);
+  border-color: #ff4dd8;
+}
+
+/* ── Blink animation for waiting states ── */
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+.blink { animation: blink 1.2s ease-in-out infinite; }
+
+/* ── Score pop animation ── */
+@keyframes score-pop {
+  0% { transform: scale(0.5) rotate(-8deg); opacity: 0; }
+  60% { transform: scale(1.15) rotate(3deg); opacity: 1; }
+  100% { transform: scale(1) rotate(0deg); opacity: 1; }
+}
+.score-pop { animation: score-pop 0.5s cubic-bezier(0.2,0.9,0.2,1) both; }

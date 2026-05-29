@@ -6,13 +6,13 @@ export default function Card({ children, className = "", wide = false }) {
       className={[
         "relative z-10 w-full mx-auto",
         "bg-gradient-to-b from-paper to-paper-2",
-        "rounded-[18px] border-0",
-        "shadow-[10px_10px_0_rgba(0,0,0,0.55),0_18px_55px_rgba(0,0,0,0.35)]",
-        "p-8 text-ink",
-        "rotate-[-0.4deg]",
+        "rounded-[20px] border-0",
+        "shadow-[8px_8px_0_rgba(0,0,0,0.6),0_20px_60px_rgba(0,0,0,0.4)]",
+        "px-7 py-7 text-ink",
+        "rotate-[-0.3deg]",
         "animate-floaty animate-card-warp",
         "overflow-hidden card-grain",
-        wide ? "max-w-2xl" : "max-w-[540px]",
+        wide ? "max-w-2xl" : "max-w-[520px]",
         className,
       ].join(" ")}
     >
@@ -43,7 +43,7 @@ export default function Card({ children, className = "", wide = false }) {
 
       {/* Corner star */}
       <svg
-        className="absolute top-[18px] right-[22px] w-[52px] h-[52px] pointer-events-none animate-twinkle drop-shadow-[3px_3px_0_rgba(0,0,0,0.3)]"
+        className="absolute top-[16px] right-[20px] w-[48px] h-[48px] pointer-events-none animate-twinkle drop-shadow-[3px_3px_0_rgba(0,0,0,0.3)]"
         viewBox="0 0 64 64"
         aria-hidden="true"
       >

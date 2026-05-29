@@ -145,10 +145,11 @@ export default function GameClient() {
     if (phase === "answering") {
       return (
         <AnsweringScreen
-          key={roomState.prompt} // reset local state when prompt changes
+          key={roomState.prompt}
           state={roomState}
           socketId={socketId}
           onSubmit={handleAnswer}
+          onLeave={handleLeave}
         />
       );
     }
@@ -156,20 +157,21 @@ export default function GameClient() {
     if (phase === "voting") {
       return (
         <VotingScreen
-          key={roomState.votePrompt} // reset local state when prompt changes
+          key={roomState.votePrompt}
           state={roomState}
           socketId={socketId}
           onVote={handleVote}
+          onLeave={handleLeave}
         />
       );
     }
 
     if (phase === "results") {
-      return <ResultsScreen state={roomState} />;
+      return <ResultsScreen state={roomState} onLeave={handleLeave} />;
     }
 
     if (phase === "roundSummary") {
-      return <RoundSummaryScreen state={roomState} />;
+      return <RoundSummaryScreen state={roomState} onLeave={handleLeave} />;
     }
 
     if (phase === "gameOver") {
@@ -197,8 +199,8 @@ export default function GameClient() {
       <BackgroundCanvas />
 
       {!connected && (
-        <div className="fixed top-3 left-1/2 -translate-x-1/2 z-50 bg-red-600 text-white text-sm font-bold px-4 py-2 rounded-full shadow-lg">
-          Reconnecting...
+        <div className="fixed top-3 left-1/2 -translate-x-1/2 z-50 bg-red-600 text-white text-sm font-bungee px-5 py-2.5 rounded-full border-4 border-red-900 shadow-[0_4px_0_rgba(0,0,0,0.4)] blink tracking-wide">
+          ⚡ RECONNECTING...
         </div>
       )}
 

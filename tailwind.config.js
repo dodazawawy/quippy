@@ -5,6 +5,7 @@ module.exports = {
     extend: {
       fontFamily: {
         bungee: ["Bungee", "system-ui", "sans-serif"],
+        "bungee-inline": ["Bungee Inline", "Bungee", "system-ui", "sans-serif"],
         fredoka: ["Fredoka", "ui-rounded", "system-ui", "sans-serif"],
       },
       colors: {
@@ -19,6 +20,7 @@ module.exports = {
           pink: "#ff4dd8",
           yellow: "#fbbf24",
           green: "#22c55e",
+          orange: "#f97316",
         },
       },
       keyframes: {
@@ -27,8 +29,8 @@ module.exports = {
           "50%": { transform: "rotate(0.25deg) translateY(-6px)" },
         },
         "card-warp": {
-          "0%, 100%": { borderRadius: "18px" },
-          "50%": { borderRadius: "22px 16px 20px 18px" },
+          "0%, 100%": { borderRadius: "20px" },
+          "50%": { borderRadius: "24px 18px 22px 18px" },
         },
         "grain-drift": {
           from: { backgroundPosition: "0 0" },
@@ -36,28 +38,51 @@ module.exports = {
         },
         twinkle: {
           "0%, 100%": { opacity: "0.95", transform: "scale(1) rotate(-2deg)" },
-          "50%": { opacity: "1", transform: "scale(1.03) rotate(2deg)" },
+          "50%": { opacity: "1", transform: "scale(1.06) rotate(3deg)" },
         },
         "join-pop": {
           "0%": { transform: "rotate(-0.4deg) translateY(0) scale(1)" },
-          "40%": { transform: "rotate(0.5deg) translateY(-8px) scale(1.02)" },
+          "40%": { transform: "rotate(0.5deg) translateY(-10px) scale(1.03)" },
           "100%": { transform: "rotate(-0.4deg) translateY(0) scale(1)" },
         },
         "lobby-in": {
-          from: { opacity: "0", transform: "translateY(10px)" },
+          from: { opacity: "0", transform: "translateY(12px)" },
           to: { opacity: "1", transform: "translateY(0)" },
         },
         "phase-in": {
-          from: { opacity: "0", transform: "scale(0.97) translateY(8px)" },
+          from: { opacity: "0", transform: "scale(0.96) translateY(10px)" },
           to: { opacity: "1", transform: "scale(1) translateY(0)" },
         },
         "timer-pulse": {
           "0%, 100%": { transform: "scale(1)" },
-          "50%": { transform: "scale(1.06)" },
+          "50%": { transform: "scale(1.08)" },
         },
         "result-reveal": {
-          from: { opacity: "0", transform: "translateX(-12px)" },
+          from: { opacity: "0", transform: "translateX(-14px)" },
           to: { opacity: "1", transform: "translateX(0)" },
+        },
+        "bounce-in": {
+          "0%": { transform: "scale(0.3) rotate(-12deg)", opacity: "0" },
+          "50%": { transform: "scale(1.1) rotate(3deg)", opacity: "1" },
+          "100%": { transform: "scale(1) rotate(0deg)", opacity: "1" },
+        },
+        "slide-up": {
+          from: { opacity: "0", transform: "translateY(20px)" },
+          to: { opacity: "1", transform: "translateY(0)" },
+        },
+        "shake": {
+          "0%, 100%": { transform: "translateX(0)" },
+          "20%": { transform: "translateX(-6px)" },
+          "40%": { transform: "translateX(6px)" },
+          "60%": { transform: "translateX(-4px)" },
+          "80%": { transform: "translateX(4px)" },
+        },
+        "rainbow-border": {
+          "0%": { borderColor: "#ff4dd8" },
+          "25%": { borderColor: "#4dd7ff" },
+          "50%": { borderColor: "#fbbf24" },
+          "75%": { borderColor: "#7c5cff" },
+          "100%": { borderColor: "#ff4dd8" },
         },
       },
       animation: {
@@ -70,6 +95,10 @@ module.exports = {
         "phase-in": "phase-in 350ms ease-out 1",
         "timer-pulse": "timer-pulse 1s ease-in-out infinite",
         "result-reveal": "result-reveal 300ms ease-out both",
+        "bounce-in": "bounce-in 500ms cubic-bezier(0.2,0.9,0.2,1) both",
+        "slide-up": "slide-up 400ms ease-out both",
+        "shake": "shake 400ms ease-in-out",
+        "rainbow-border": "rainbow-border 2s linear infinite",
       },
     },
   },

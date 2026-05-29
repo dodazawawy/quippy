@@ -2,8 +2,9 @@
 import { useState } from "react";
 import Timer from "../Timer";
 import Button from "../Button";
+import LeaveButton from "../LeaveButton";
 
-export default function AnsweringScreen({ state, socketId, onSubmit }) {
+export default function AnsweringScreen({ state, socketId, onSubmit, onLeave }) {
   const [answer, setAnswer] = useState("");
   const [submitted, setSubmitted] = useState(false);
   const [localError, setLocalError] = useState("");
@@ -11,71 +12,84 @@ export default function AnsweringScreen({ state, socketId, onSubmit }) {
   const hasSubmitted = state.submitted?.includes(socketId);
   const submittedCount = state.submitted?.length || 0;
   const totalPlayers = state.players?.length || 0;
+  const done = hasSubmitted || submitted;
 
   function handleSubmit(e) {
     e.preventDefault();
-    if (!answer.trim()) { setLocalError("Answer can't be empty."); return; }
+    if (!answer.trim()) { setLocalError("Can't be empty!"); return; }
     setLocalError("");
-    onSubmit(answer.trim(), () => {
-      setSubmitted(true);
-    });
+    onSubmit(answer.trim(), () => setSubmitted(true));
   }
 
   return (
     <div className="animate-phase-in">
-      <div className="flex items-center justify-between mb-3">
-        <span className="text-xs font-bold text-ink/50 uppercase tracking-wider">
-          Round {state.round} / {state.totalRounds}
-        </span>
-        <span className="text-xs font-bold text-ink/50">
-          {submittedCount}/{totalPlayers} answered
-        </span>
+      {/* ── Header row ── */}
+      <div className="flex items-center justify-between mb-1">
+        <div className="flex items-center gap-2">
+          <span className="font-bungee text-xs bg-quippy-purple text-white px-2.5 py-1 rounded-full border-2 border-ink shadow-[2px_2px_0_rgba(0,0,0,0.3)]">
+            R{state.round}/{state.totalRounds}
+          </span>
+          <span className="text-xs font-bold text-ink/40 uppercase tracking-wider">Answer</span>
+        </div>
+        <LeaveButton onLeave={onLeave} />
       </div>
 
       <Timer seconds={state.timeLeft ?? 60} total={60} />
 
-      <div className="mt-5 mb-4 p-4 bg-white/70 border-4 border-ink rounded-2xl shadow-[6px_6px_0_rgba(0,0,0,0.18)]">
-        <p className="font-bold text-xl text-ink leading-snug">{state.prompt}</p>
+      {/* ── Prompt box ── */}
+      <div className="my-4 p-4 bg-ink rounded-2xl border-4 border-ink shadow-[5px_5px_0_rgba(0,0,0,0.35)]">
+        <p className="font-fredoka font-bold text-xl text-paper leading-snug">{state.prompt}</p>
       </div>
 
-      {hasSubmitted || submitted ? (
-        <div className="text-center py-4">
-          <p className="font-bungee text-quippy-green text-lg">Answer locked in!</p>
-          <p className="text-ink/60 font-semibold text-sm mt-1">
-            Waiting for others... ({submittedCount}/{totalPlayers})
+      {done ? (
+        <div className="text-center py-3 animate-bounce-in">
+          <div className="inline-block mb-3">
+            <span className="font-bungee text-2xl text-quippy-green" style={{textShadow:"2px 2px 0 rgba(0,0,0,0.2)"}}>
+              ✓ Locked In!
+            </span>
+          </div>
+          <p className="text-ink/55 font-semibold text-sm mb-4">
+            {submittedCount}/{totalPlayers} answered
           </p>
-          {/* Mini player waiting list */}
-          <div className="flex flex-wrap gap-1.5 justify-center mt-3">
-            {(state.players || []).map((p) => (
-              <span
-                key={p.id}
-                className={[
-                  "text-xs font-bold px-2 py-0.5 rounded-full border-2",
-                  state.submitted?.includes(p.id)
-                    ? "bg-quippy-green/20 border-quippy-green/60 text-green-700"
-                    : "bg-white/40 border-ink/25 text-ink/50",
-                ].join(" ")}
-              >
-                {p.name}
-              </span>
-            ))}
+          {/* Player chips */}
+          <div className="flex flex-wrap gap-1.5 justify-center">
+            {(state.players || []).map((p) => {
+              const isDone = state.submitted?.includes(p.id);
+              return (
+                <span
+                  key={p.id}
+                  className={[
+                    "text-xs font-bold px-2.5 py-1 rounded-full border-2 transition-all",
+                    isDone
+                      ? "bg-quippy-green text-white border-green-700 shadow-[2px_2px_0_rgba(0,0,0,0.2)]"
+                      : "bg-white/40 border-ink/20 text-ink/40 blink",
+                  ].join(" ")}
+                >
+                  {isDone ? "✓ " : ""}{p.name}
+                </span>
+              );
+            })}
           </div>
         </div>
       ) : (
-        <form onSubmit={handleSubmit} className="grid gap-3">
+        <form onSubmit={handleSubmit} className="grid gap-2">
           <textarea
             placeholder="Type your funniest answer..."
             maxLength={200}
             rows={3}
             value={answer}
-            onChange={(e) => setAnswer(e.target.value)}
-            className="w-full px-4 py-3 rounded-2xl border-4 border-ink bg-white/90 text-ink text-base outline-none shadow-[6px_6px_0_rgba(0,0,0,0.25)] focus:shadow-[6px_6px_0_rgba(0,0,0,0.25),0_0_0_5px_rgba(77,215,255,0.35)] resize-none font-fredoka"
+            onChange={(e) => { setAnswer(e.target.value); setLocalError(""); }}
+            className="input-arcade w-full px-4 py-3 rounded-2xl border-4 border-ink bg-white/90 text-ink text-base outline-none shadow-[5px_5px_0_rgba(0,0,0,0.25)] resize-none font-fredoka font-semibold placeholder:font-normal placeholder:text-ink/35 transition-all"
           />
           <div className="flex items-center justify-between">
-            <span className="text-xs text-ink/40 font-semibold">{answer.length}/200</span>
-            {localError && <span className="text-red-600 font-bold text-xs">{localError}</span>}
+            <span className="text-xs text-ink/35 font-semibold">{answer.length}/200</span>
+            {localError && (
+              <span className="text-red-600 font-bold text-xs animate-shake">{localError}</span>
+            )}
           </div>
-          <Button type="submit" disabled={!answer.trim()}>Lock In Answer</Button>
+          <Button type="submit" disabled={!answer.trim()} className="w-full">
+            Lock In Answer ✓
+          </Button>
         </form>
       )}
     </div>

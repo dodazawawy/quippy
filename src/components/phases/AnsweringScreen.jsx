@@ -1,10 +1,8 @@
 "use client";
 import { useState } from "react";
-import Timer from "../Timer";
 import Button from "../Button";
-import LeaveButton from "../LeaveButton";
 
-export default function AnsweringScreen({ state, socketId, onSubmit, onLeave }) {
+export default function AnsweringScreen({ state, socketId, onSubmit, onPause, onResume }) {
   const [answer, setAnswer] = useState("");
   const [submitted, setSubmitted] = useState(false);
   const [localError, setLocalError] = useState("");
@@ -23,35 +21,33 @@ export default function AnsweringScreen({ state, socketId, onSubmit, onLeave }) 
 
   return (
     <div className="animate-phase-in">
-      {/* ── Header row ── */}
-      <div className="flex items-center justify-between mb-1">
-        <div className="flex items-center gap-2">
-          <span className="font-bungee text-xs bg-quippy-purple text-white px-2.5 py-1 rounded-full border-2 border-ink shadow-[2px_2px_0_rgba(0,0,0,0.3)]">
-            R{state.round}/{state.totalRounds}
-          </span>
-          <span className="text-xs font-bold text-ink/40 uppercase tracking-wider">Answer</span>
-        </div>
-        <LeaveButton onLeave={onLeave} />
+      {/* ── Header ── */}
+      <div className="flex items-center gap-2 mb-2">
+        <span className="font-fredoka font-bold text-xs bg-quippy-purple text-white px-3 py-1 rounded-full border-4 border-ink shadow-[2px_2px_0_rgba(0,0,0,0.3)]">
+          Round {state.round}/{state.totalRounds}
+        </span>
+        {state.hostId === socketId && (
+          <button
+            onClick={state.paused ? onResume : onPause}
+            className="font-bungee text-[11px] px-2.5 py-1 rounded-full border-4 border-ink bg-ink text-paper shadow-[2px_2px_0_rgba(0,0,0,0.4)] hover:bg-ink/80 transition-colors"
+          >
+            {state.paused ? "RESUME" : "PAUSE"}
+          </button>
+        )}
       </div>
-
-      <Timer seconds={state.timeLeft ?? 60} total={60} />
-
       {/* ── Prompt box ── */}
-      <div className="my-4 p-4 bg-ink rounded-2xl border-4 border-ink shadow-[5px_5px_0_rgba(0,0,0,0.35)]">
+      <div className="my-4 px-5 py-4 bg-ink rounded-2xl border-4 border-ink shadow-[6px_6px_0_rgba(0,0,0,0.35)]">
         <p className="font-fredoka font-bold text-xl text-paper leading-snug">{state.prompt}</p>
       </div>
 
       {done ? (
-        <div className="text-center py-3 animate-bounce-in">
-          <div className="inline-block mb-3">
-            <span className="font-bungee text-2xl text-quippy-green" style={{textShadow:"2px 2px 0 rgba(0,0,0,0.2)"}}>
-              ✓ Locked In!
-            </span>
-          </div>
-          <p className="text-ink/55 font-semibold text-sm mb-4">
+        <div className="text-center py-3">
+          <span className="inline-block animate-stamp font-bungee text-3xl text-quippy-green" style={{ textShadow: "3px 3px 0 rgba(0,0,0,0.25)" }}>
+            LOCKED IN
+          </span>
+          <p className="font-fredoka font-semibold text-ink/55 text-sm mt-2 mb-4">
             {submittedCount}/{totalPlayers} answered
           </p>
-          {/* Player chips */}
           <div className="flex flex-wrap gap-1.5 justify-center">
             {(state.players || []).map((p) => {
               const isDone = state.submitted?.includes(p.id);
@@ -59,13 +55,13 @@ export default function AnsweringScreen({ state, socketId, onSubmit, onLeave }) 
                 <span
                   key={p.id}
                   className={[
-                    "text-xs font-bold px-2.5 py-1 rounded-full border-2 transition-all",
+                    "font-fredoka font-bold text-xs px-3 py-1 rounded-full border-4 transition-all",
                     isDone
                       ? "bg-quippy-green text-white border-green-700 shadow-[2px_2px_0_rgba(0,0,0,0.2)]"
                       : "bg-white/40 border-ink/20 text-ink/40 blink",
                   ].join(" ")}
                 >
-                  {isDone ? "✓ " : ""}{p.name}
+                  {p.name}
                 </span>
               );
             })}
@@ -79,16 +75,17 @@ export default function AnsweringScreen({ state, socketId, onSubmit, onLeave }) 
             rows={3}
             value={answer}
             onChange={(e) => { setAnswer(e.target.value); setLocalError(""); }}
-            className="input-arcade w-full px-4 py-3 rounded-2xl border-4 border-ink bg-white/90 text-ink text-base outline-none shadow-[5px_5px_0_rgba(0,0,0,0.25)] resize-none font-fredoka font-semibold placeholder:font-normal placeholder:text-ink/35 transition-all"
+            className="input-arcade w-full py-3 resize-none"
+            style={{ borderRadius: "16px" }}
           />
           <div className="flex items-center justify-between">
-            <span className="text-xs text-ink/35 font-semibold">{answer.length}/200</span>
+            <span className="font-fredoka font-semibold text-xs text-ink/35">{answer.length}/200</span>
             {localError && (
-              <span className="text-red-600 font-bold text-xs animate-shake">{localError}</span>
+              <span className="font-fredoka font-bold text-red-600 text-xs animate-shake">{localError}</span>
             )}
           </div>
           <Button type="submit" disabled={!answer.trim()} className="w-full">
-            Lock In Answer ✓
+            Lock In Answer
           </Button>
         </form>
       )}

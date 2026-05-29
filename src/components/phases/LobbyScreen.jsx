@@ -1,85 +1,138 @@
 "use client";
+import { useState } from "react";
 import Button from "../Button";
 
-const PLAYER_COLORS = [
-  "from-quippy-purple to-[#5337ff]",
-  "from-quippy-pink to-[#cc00aa]",
-  "from-quippy-cyan to-[#00aacc]",
-  "from-quippy-yellow to-[#d97706]",
-  "from-quippy-green to-[#16a34a]",
-  "from-quippy-orange to-[#c2410c]",
+const PACK_OPTIONS = [
+  { value: "general", label: "General" },
+  { value: "internet", label: "Internet" },
+  { value: "school", label: "School" },
+  { value: "gaming", label: "Gaming" },
+  { value: "movies", label: "Movies" },
+  { value: "tech", label: "Tech" },
 ];
 
-export default function LobbyScreen({ state, socketId, onStart, onLeave, error }) {
+function SettingRow({ label, value, onChange, options }) {
+  return (
+    <div>
+      <p className="font-fredoka font-bold text-sm text-ink/60 mb-1.5">{label}</p>
+      <div className="flex flex-wrap gap-1.5">
+        {options.map((opt) => (
+          <button
+            key={opt.value}
+            type="button"
+            onClick={() => onChange(opt.value)}
+            className={[
+              "px-3 py-1.5 rounded-full border-4 font-fredoka font-bold text-sm transition-all",
+              value === opt.value
+                ? "bg-[#7c5cff] text-white border-ink shadow-[0_4px_0_rgba(0,0,0,0.5)]"
+                : "bg-white/70 text-ink border-ink/40 hover:border-ink/70",
+            ].join(" ")}
+          >
+            {opt.label}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export default function LobbyScreen({ state, socketId, onStart, onConfigure, onLeave, error }) {
   const isHost = state.hostId === socketId;
   const playerCount = state.players?.length || 0;
   const canStart = isHost && playerCount >= 2;
+  const [settingsOpen, setSettingsOpen] = useState(false);
+
+  const gameMode = state.gameMode || "classic";
+  const totalRounds = state.totalRounds || 3;
+  const answerTimer = state.answerTimerTotal || 60;
+  const votingTimer = state.votingTimerTotal || 30;
+  const promptPack = state.promptPack || "general";
+
+  function configure(patch) {
+    onConfigure?.({ gameMode, totalRounds, answerTimer, votingTimer, promptPack, ...patch });
+  }
 
   return (
     <div className="animate-lobby-in">
       {/* ── Header ── */}
-      <div className="flex items-start justify-between gap-3 mb-5">
-        <div>
-          <h2 className="font-bungee text-2xl tracking-wide leading-tight">Lobby</h2>
-          <p className="text-xs text-ink/50 font-semibold mt-0.5">{playerCount} / 16 players</p>
+      <div className="text-center mb-4">
+        <div className="inline-flex items-center gap-2 font-fredoka font-bold text-sm text-ink/78 border-4 border-ink/40 rounded-full px-4 py-1.5 bg-white/60 mb-2">
+          Room: <span className="font-bungee tracking-[0.2em] text-ink ml-1">{state.roomCode}</span>
         </div>
-        <div className="text-center">
-          <p className="text-[10px] font-bold text-ink/40 uppercase tracking-widest mb-0.5">Room Code</p>
-          <div className="font-bungee text-2xl tracking-[0.25em] text-ink bg-white/70 border-4 border-ink rounded-xl px-3 py-1 shadow-[4px_4px_0_rgba(0,0,0,0.2)]">
-            {state.roomCode}
-          </div>
-        </div>
+        <h2 className="font-bungee text-[22px] tracking-[0.4px] leading-tight">Lobby</h2>
       </div>
 
-      {/* ── Player grid ── */}
-      <div className="grid grid-cols-2 gap-2 mb-4">
-        {(state.players || []).map((p, i) => (
-          <div
-            key={p.id}
-            className={[
-              "flex items-center gap-2 px-3 py-2.5 rounded-2xl border-4 border-ink shadow-[4px_4px_0_rgba(0,0,0,0.25)]",
-              `bg-gradient-to-br ${PLAYER_COLORS[i % PLAYER_COLORS.length]}`,
-            ].join(" ")}
-          >
-            <span className="text-xl leading-none">
-              {["🐱","🐶","🦊","🐸","🐧","🦄","🐯","🦋","🦁","🐼","🐨","🦊","🐙","🦀","🐬","🦉"][i % 16]}
-            </span>
-            <div className="flex-1 min-w-0">
-              <p className="font-bungee text-white text-sm leading-tight truncate" style={{textShadow:"1px 1px 0 rgba(0,0,0,0.4)"}}>
-                {p.name}
-                {!p.connected && <span className="ml-1 text-[10px] opacity-70">(away)</span>}
-              </p>
-            </div>
-            <div className="flex flex-col gap-0.5 items-end shrink-0">
-              {p.isHost && (
-                <span className="text-[9px] font-bold bg-quippy-yellow text-ink border border-ink/40 rounded-full px-1.5 py-0.5 leading-none shadow-[1px_1px_0_rgba(0,0,0,0.2)]">
-                  HOST
-                </span>
-              )}
-              {p.id === socketId && (
-                <span className="text-[9px] font-bold bg-white/30 text-white border border-white/40 rounded-full px-1.5 py-0.5 leading-none">
-                  YOU
-                </span>
-              )}
-            </div>
-          </div>
-        ))}
-
-        {/* Empty slots */}
-        {Array.from({ length: Math.max(0, 2 - playerCount) }).map((_, i) => (
-          <div
-            key={`empty-${i}`}
-            className="flex items-center justify-center gap-2 px-3 py-2.5 rounded-2xl border-4 border-dashed border-ink/20 text-ink/25"
-          >
-            <span className="font-bold text-sm blink">Waiting...</span>
-          </div>
-        ))}
+      {/* ── Mode badge ── */}
+      <div className="flex items-center gap-2 mb-4">
+        <span className={[
+          "font-fredoka font-bold text-sm px-3 py-1 rounded-full border-4 border-ink shadow-[3px_3px_0_rgba(0,0,0,0.2)]",
+          gameMode === "quiplash" ? "bg-quippy-pink text-white" : "bg-quippy-purple text-white",
+        ].join(" ")}>
+          {gameMode === "quiplash" ? "Quiplash" : "Classic"} · {totalRounds} rounds
+        </span>
       </div>
 
       {error && (
-        <p className="text-red-600 font-bold text-sm mb-3 bg-red-50 border-2 border-red-200 rounded-xl px-3 py-2" role="alert">
+        <p className="font-fredoka font-semibold text-red-600 text-sm mb-3 bg-red-50 border-4 border-red-200 rounded-2xl px-3 py-2" role="alert">
           {error}
         </p>
+      )}
+
+      {/* ── Host settings ── */}
+      {isHost && (
+        <div className="mb-4">
+          <button
+            type="button"
+            onClick={() => setSettingsOpen((o) => !o)}
+            className="w-full flex items-center justify-between px-3 py-2.5 rounded-full border-4 border-ink/30 bg-white/50 hover:bg-white/70 font-fredoka font-bold text-sm text-ink/60 transition-all"
+          >
+            <span>Game Settings</span>
+            <span>{settingsOpen ? "▲" : "▼"}</span>
+          </button>
+
+          {settingsOpen && (
+            <div className="mt-2 p-4 rounded-2xl border-4 border-ink/15 bg-white/50 grid gap-4 animate-slide-up">
+              <SettingRow
+                label="Game Mode"
+                value={gameMode}
+                onChange={(v) => configure({ gameMode: v })}
+                options={[
+                  { value: "classic", label: "Classic" },
+                  { value: "quiplash", label: "Quiplash" },
+                ]}
+              />
+              <SettingRow
+                label="Rounds"
+                value={totalRounds}
+                onChange={(v) => configure({ totalRounds: v })}
+                options={[{ value: 3, label: "3" }, { value: 5, label: "5" }, { value: 7, label: "7" }]}
+              />
+              <SettingRow
+                label="Answer Timer"
+                value={answerTimer}
+                onChange={(v) => configure({ answerTimer: v })}
+                options={[{ value: 30, label: "30s" }, { value: 60, label: "60s" }, { value: 90, label: "90s" }]}
+              />
+              <SettingRow
+                label="Voting Timer"
+                value={votingTimer}
+                onChange={(v) => configure({ votingTimer: v })}
+                options={[{ value: 15, label: "15s" }, { value: 30, label: "30s" }, { value: 45, label: "45s" }]}
+              />
+              <SettingRow
+                label="Prompt Pack"
+                value={promptPack}
+                onChange={(v) => configure({ promptPack: v })}
+                options={PACK_OPTIONS}
+              />
+              {gameMode === "quiplash" && (
+                <p className="font-fredoka font-semibold text-xs text-ink/50 bg-quippy-pink/10 border-2 border-quippy-pink/30 rounded-xl px-3 py-2">
+                  Each pair of players answers a private prompt. Everyone votes on each matchup.
+                </p>
+              )}
+            </div>
+          )}
+        </div>
       )}
 
       {/* ── Controls ── */}
@@ -87,16 +140,16 @@ export default function LobbyScreen({ state, socketId, onStart, onLeave, error }
         <div className="grid gap-2.5">
           <Button onClick={onStart} disabled={!canStart} className="w-full">
             {canStart
-              ? "Start Game ▶"
+              ? "Start Game"
               : `Need ${2 - playerCount} more player${2 - playerCount === 1 ? "" : "s"}`}
           </Button>
-          <p className="text-xs text-ink/40 font-semibold text-center">
+          <p className="font-fredoka font-semibold text-xs text-ink/40 text-center">
             Share the room code · Up to 16 players
           </p>
           <div className="flex justify-center">
             <button
               onClick={onLeave}
-              className="text-xs text-ink/40 hover:text-red-500 font-bold transition-colors underline underline-offset-2"
+              className="font-fredoka font-bold text-xs text-ink/40 hover:text-red-500 transition-colors underline underline-offset-2"
             >
               Disband room
             </button>
@@ -104,12 +157,12 @@ export default function LobbyScreen({ state, socketId, onStart, onLeave, error }
         </div>
       ) : (
         <div className="text-center">
-          <p className="text-ink/60 font-semibold text-sm mb-3 blink">
+          <p className="font-fredoka font-semibold text-ink/60 text-sm mb-3 blink">
             Waiting for host to start...
           </p>
           <button
             onClick={onLeave}
-            className="text-xs text-ink/40 hover:text-red-500 font-bold transition-colors underline underline-offset-2"
+            className="font-fredoka font-bold text-xs text-ink/40 hover:text-red-500 transition-colors underline underline-offset-2"
           >
             Leave room
           </button>

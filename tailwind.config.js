@@ -25,20 +25,37 @@ module.exports = {
       },
       keyframes: {
         floaty: {
-          "0%, 100%": { transform: "rotate(-0.4deg) translateY(0)" },
-          "50%": { transform: "rotate(0.25deg) translateY(-6px)" },
+          "0%, 100%": { transform: "rotate(-0.3deg) translateY(0px)" },
+          "50%": { transform: "rotate(0.2deg) translateY(-7px)" },
         },
         "card-warp": {
-          "0%, 100%": { borderRadius: "20px" },
-          "50%": { borderRadius: "24px 18px 22px 18px" },
+          "0%, 100%": { borderRadius: "18px" },
+          "25%": { borderRadius: "26px 12px 24px 14px" },
+          "50%": { borderRadius: "14px 26px 12px 24px" },
+          "75%": { borderRadius: "22px 14px 26px 12px" },
+        },
+        "card-breathe": {
+          "0%, 100%": { boxShadow: "10px 10px 0 rgba(0,0,0,0.55), 0 18px 55px rgba(0,0,0,0.35)" },
+          "50%": { boxShadow: "15px 20px 0 rgba(0,0,0,0.48), 0 32px 80px rgba(0,0,0,0.28)" },
+        },
+        stamp: {
+          "0%":   { transform: "scale(2.8) rotate(-8deg)", opacity: "0" },
+          "55%":  { transform: "scale(0.88) rotate(2deg)", opacity: "1" },
+          "80%":  { transform: "scale(1.04) rotate(-0.5deg)" },
+          "100%": { transform: "scale(1) rotate(0)", opacity: "1" },
+        },
+        "player-join": {
+          "0%":   { transform: "translateY(22px) scale(0.72)", opacity: "0" },
+          "60%":  { transform: "translateY(-5px) scale(1.05)", opacity: "1" },
+          "100%": { transform: "translateY(0) scale(1)", opacity: "1" },
         },
         "grain-drift": {
           from: { backgroundPosition: "0 0" },
           to: { backgroundPosition: "260px 180px" },
         },
         twinkle: {
-          "0%, 100%": { opacity: "0.95", transform: "scale(1) rotate(-2deg)" },
-          "50%": { opacity: "1", transform: "scale(1.06) rotate(3deg)" },
+          "0%, 100%": { opacity: "0.92", transform: "scale(1) rotate(-0.6deg)" },
+          "50%": { opacity: "1", transform: "scale(1.04) rotate(0.8deg)" },
         },
         "join-pop": {
           "0%": { transform: "rotate(-0.4deg) translateY(0) scale(1)" },
@@ -62,9 +79,10 @@ module.exports = {
           to: { opacity: "1", transform: "translateX(0)" },
         },
         "bounce-in": {
-          "0%": { transform: "scale(0.3) rotate(-12deg)", opacity: "0" },
-          "50%": { transform: "scale(1.1) rotate(3deg)", opacity: "1" },
-          "100%": { transform: "scale(1) rotate(0deg)", opacity: "1" },
+          "0%":   { transform: "scale(0.15) rotate(-18deg)", opacity: "0" },
+          "55%":  { transform: "scale(1.20) rotate(5deg)",  opacity: "1" },
+          "80%":  { transform: "scale(0.93) rotate(-1deg)" },
+          "100%": { transform: "scale(1) rotate(0deg)",     opacity: "1" },
         },
         "slide-up": {
           from: { opacity: "0", transform: "translateY(20px)" },
@@ -86,8 +104,11 @@ module.exports = {
         },
       },
       animation: {
-        floaty: "floaty 3.6s ease-in-out infinite",
-        "card-warp": "card-warp 6.8s ease-in-out infinite",
+        floaty: "floaty 4.2s ease-in-out infinite",
+        "card-warp": "card-warp 3.2s ease-in-out infinite",
+        "card-breathe": "card-breathe 4.2s ease-in-out infinite",
+        stamp: "stamp 0.38s cubic-bezier(0.2,0.9,0.2,1) both",
+        "player-join": "player-join 360ms cubic-bezier(0.2,0.9,0.2,1) both",
         "grain-drift": "grain-drift 9s linear infinite",
         twinkle: "twinkle 2.2s ease-in-out infinite",
         "join-pop": "join-pop 520ms cubic-bezier(0.2,0.9,0.2,1) 1",

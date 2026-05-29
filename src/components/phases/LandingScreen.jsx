@@ -2,13 +2,38 @@
 import { useState } from "react";
 import Button from "../Button";
 
+const CONFETTI_PARTICLES = [
+  { color: "#ff4dd8", tx:  90, ty: -130, tr:  380, size: 10, round: true  },
+  { color: "#fbbf24", tx: -70, ty: -155, tr: -310, size:  8, round: false },
+  { color: "#7c5cff", tx: 145, ty:  -80, tr:  420, size: 12, round: false },
+  { color: "#4dd7ff", tx:-135, ty:  -90, tr: -360, size:  9, round: true  },
+  { color: "#22c55e", tx:  50, ty: -175, tr:  340, size: 11, round: true  },
+  { color: "#f97316", tx:-110, ty: -115, tr: -290, size:  8, round: false },
+  { color: "#fbbf24", tx: 115, ty:  -50, tr:  400, size: 10, round: true  },
+  { color: "#ff4dd8", tx: -60, ty: -145, tr: -260, size:  9, round: false },
+  { color: "#7c5cff", tx:  25, ty: -185, tr:  450, size: 12, round: true  },
+  { color: "#4dd7ff", tx:-155, ty:  -55, tr: -320, size:  8, round: false },
+  { color: "#22c55e", tx: 105, ty: -115, tr:  350, size: 10, round: true  },
+  { color: "#f97316", tx: -40, ty: -160, tr: -410, size: 11, round: false },
+];
+
 export default function LandingScreen({ onJoin, onCreate, error }) {
   const [name, setName] = useState("");
   const [room, setRoom] = useState("");
   const [mode, setMode] = useState(null); // null | "join" | "create"
+  const [exiting, setExiting] = useState(false);
+  const [showConfetti, setShowConfetti] = useState(false);
 
   function normalizeRoom(val) {
     return val.trim().toUpperCase().replace(/[^A-Z]/g, "").slice(0, 4);
+  }
+
+  function selectMode(newMode) {
+    setExiting(true);
+    setTimeout(() => {
+      setMode(newMode);
+      setExiting(false);
+    }, 180);
   }
 
   function handleJoin(e) {
@@ -18,31 +43,27 @@ export default function LandingScreen({ onJoin, onCreate, error }) {
 
   function handleCreate(e) {
     e.preventDefault();
+    setShowConfetti(true);
     onCreate(name.trim());
   }
 
   return (
-    <div className="text-center">
+    <div>
       {/* ── Title ── */}
-      <div className="mb-2 relative">
-        <h1 className="font-bungee-inline text-[64px] leading-none tracking-wide text-quippy-yellow arcade-title select-none">
-          QUIPPY
-        </h1>
-        <div className="flex justify-center gap-1.5 mt-1">
-          {["★", "♦", "★"].map((s, i) => (
-            <span key={i} className="text-quippy-pink font-bungee text-lg">{s}</span>
-          ))}
-        </div>
-      </div>
-
-      <p className="font-fredoka font-semibold text-ink/70 mb-6 text-base">
-        The party game for people with bad taste.
+      <h1
+        className="font-bungee text-[44px] leading-none tracking-[0.5px] mb-1.5 wobble-text"
+        style={{ transform: "rotate(0.6deg)" }}
+      >
+        Quippy
+      </h1>
+      <p className="font-fredoka font-semibold text-ink/78 mb-5 text-base">
+        A quick party game for clever answers.
       </p>
 
-      {/* ── Name input (always visible) ── */}
-      <div className="mb-5">
-        <label className="block text-left text-xs font-bold text-ink/60 uppercase tracking-widest mb-1.5">
-          Your Name
+      {/* ── Name field (always visible) ── */}
+      <div className="grid gap-2 mb-3.5">
+        <label className="block font-fredoka font-bold text-sm text-ink/78">
+          Username
         </label>
         <input
           type="text"
@@ -50,39 +71,58 @@ export default function LandingScreen({ onJoin, onCreate, error }) {
           maxLength={20}
           value={name}
           onChange={(e) => setName(e.target.value)}
-          className="input-arcade w-full px-4 py-3.5 rounded-2xl border-4 border-ink bg-white/90 text-ink text-lg font-fredoka font-bold outline-none shadow-[5px_5px_0_rgba(0,0,0,0.3)] transition-all placeholder:font-normal placeholder:text-ink/35"
+          className="input-arcade"
         />
       </div>
 
       {/* ── Mode selector ── */}
       {mode === null && (
-        <div className="grid grid-cols-2 gap-3 animate-slide-up">
-          <button
-            onClick={() => setMode("create")}
+        <div className={["grid grid-cols-2 gap-2.5 mt-1.5", exiting ? "animate-mode-exit" : "animate-slide-up"].join(" ")}>
+          <Button
+            onClick={() => selectMode("create")}
             disabled={!name.trim()}
-            className="group flex flex-col items-center gap-2 p-5 rounded-2xl border-4 border-ink bg-gradient-to-b from-quippy-purple to-[#5337ff] shadow-[0_8px_0_rgba(0,0,0,0.5)] text-white font-bold transition-all hover:-translate-y-1 hover:shadow-[0_10px_0_rgba(0,0,0,0.5)] active:translate-y-1 active:shadow-[0_4px_0_rgba(0,0,0,0.5)] disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:translate-y-0"
+            className="w-full"
           >
-            <span className="text-3xl">🎮</span>
-            <span className="font-bungee text-base tracking-wide">New Game</span>
-            <span className="text-xs opacity-75 font-normal">Create a room</span>
-          </button>
-          <button
-            onClick={() => setMode("join")}
+            Create Room
+          </Button>
+          <Button
+            variant="secondary"
+            onClick={() => selectMode("join")}
             disabled={!name.trim()}
-            className="group flex flex-col items-center gap-2 p-5 rounded-2xl border-4 border-ink bg-gradient-to-b from-quippy-cyan to-[#00aacc] shadow-[0_8px_0_rgba(0,0,0,0.5)] text-ink font-bold transition-all hover:-translate-y-1 hover:shadow-[0_10px_0_rgba(0,0,0,0.5)] active:translate-y-1 active:shadow-[0_4px_0_rgba(0,0,0,0.5)] disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:translate-y-0"
+            className="w-full"
           >
-            <span className="text-3xl">🚪</span>
-            <span className="font-bungee text-base tracking-wide">Join Game</span>
-            <span className="text-xs opacity-75 font-normal">Enter room code</span>
-          </button>
+            Join Room
+          </Button>
         </div>
       )}
 
       {/* ── Create form ── */}
       {mode === "create" && (
-        <form onSubmit={handleCreate} className="animate-slide-up">
-          <div className="mb-4 p-4 rounded-2xl border-4 border-quippy-purple/60 bg-quippy-purple/10">
-            <p className="font-bungee text-quippy-purple text-sm">Creating as: {name}</p>
+        <form onSubmit={handleCreate} className="grid gap-2.5 mt-1.5 animate-slide-up relative">
+          {/* Confetti burst */}
+          {showConfetti && (
+            <div className="pointer-events-none absolute inset-0 flex items-center justify-center" style={{ zIndex: 50 }}>
+              {CONFETTI_PARTICLES.map((p, i) => (
+                <span
+                  key={i}
+                  style={{
+                    position: "absolute",
+                    width: p.size + "px",
+                    height: p.round ? p.size + "px" : Math.round(p.size * 0.65) + "px",
+                    background: p.color,
+                    borderRadius: p.round ? "50%" : "3px",
+                    border: "2px solid rgba(11,11,18,0.4)",
+                    "--tx": p.tx + "px",
+                    "--ty": p.ty + "px",
+                    "--tr": p.tr + "deg",
+                    animation: `confetti-fly 0.65s cubic-bezier(0.1,0.8,0.5,1) ${i * 25}ms both`,
+                  }}
+                />
+              ))}
+            </div>
+          )}
+          <div className="px-4 py-3 rounded-2xl border-4 border-ink/20 bg-white/40">
+            <p className="font-fredoka font-bold text-ink/70 text-sm">Creating as: <span className="text-ink">{name}</span></p>
           </div>
           <Button type="submit" className="w-full">
             Create Room →
@@ -90,7 +130,7 @@ export default function LandingScreen({ onJoin, onCreate, error }) {
           <button
             type="button"
             onClick={() => setMode(null)}
-            className="mt-3 text-sm text-ink/50 font-semibold hover:text-ink/80 transition-colors underline underline-offset-2"
+            className="text-sm text-ink/50 font-fredoka font-semibold hover:text-ink/80 transition-colors underline underline-offset-2"
           >
             ← Back
           </button>
@@ -99,29 +139,34 @@ export default function LandingScreen({ onJoin, onCreate, error }) {
 
       {/* ── Join form ── */}
       {mode === "join" && (
-        <form onSubmit={handleJoin} className="animate-slide-up">
-          <label className="block text-left text-xs font-bold text-ink/60 uppercase tracking-widest mb-1.5">
-            Room Code
-          </label>
-          <input
-            type="text"
-            placeholder="ABCD"
-            maxLength={4}
-            inputMode="text"
-            autoCapitalize="characters"
-            spellCheck={false}
-            autoFocus
-            value={room}
-            onChange={(e) => setRoom(normalizeRoom(e.target.value))}
-            className="input-arcade w-full px-4 py-4 rounded-2xl border-4 border-ink bg-white/90 text-ink text-3xl font-bungee tracking-[0.5em] text-center outline-none shadow-[5px_5px_0_rgba(0,0,0,0.3)] transition-all mb-4 placeholder:text-ink/25 placeholder:tracking-[0.3em] placeholder:text-2xl"
-          />
+        <form onSubmit={handleJoin} className="grid gap-2.5 mt-1.5 animate-slide-up">
+          <div className="grid gap-2">
+            <label className="font-fredoka font-bold text-sm text-ink/78">
+              Room code
+            </label>
+            <input
+              type="text"
+              placeholder="e.g., ABYZ"
+              maxLength={4}
+              inputMode="text"
+              autoCapitalize="characters"
+              spellCheck={false}
+              autoFocus
+              value={room}
+              onChange={(e) => setRoom(normalizeRoom(e.target.value))}
+              className="input-arcade text-3xl font-bungee tracking-[0.5em] text-center"
+            />
+            <p className="font-fredoka font-semibold text-sm text-ink/68">
+              Ask the host for their 4-letter room code.
+            </p>
+          </div>
           <Button type="submit" disabled={room.length !== 4} className="w-full">
             Join Room →
           </Button>
           <button
             type="button"
             onClick={() => setMode(null)}
-            className="mt-3 text-sm text-ink/50 font-semibold hover:text-ink/80 transition-colors underline underline-offset-2"
+            className="text-sm text-ink/50 font-fredoka font-semibold hover:text-ink/80 transition-colors underline underline-offset-2"
           >
             ← Back
           </button>
@@ -130,15 +175,10 @@ export default function LandingScreen({ onJoin, onCreate, error }) {
 
       {/* ── Error ── */}
       {error && (
-        <p className="mt-4 text-red-600 font-bold text-sm bg-red-50 border-2 border-red-300 rounded-xl px-3 py-2 animate-shake" role="alert">
+        <p className="mt-4 font-fredoka font-semibold text-red-600 text-sm bg-red-50 border-4 border-red-200 rounded-2xl px-3 py-2 animate-shake" role="alert">
           {error}
         </p>
       )}
-
-      {/* ── Footer ── */}
-      <p className="mt-6 text-xs text-ink/30 font-semibold">
-        2–16 players · 3 rounds
-      </p>
     </div>
   );
 }

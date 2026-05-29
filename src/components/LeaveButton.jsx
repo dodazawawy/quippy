@@ -10,7 +10,7 @@ export default function LeaveButton({ onLeave }) {
         <span className="text-xs font-bold text-ink/60">Leave game?</span>
         <button
           onClick={onLeave}
-          className="text-xs font-bungee px-3 py-1.5 rounded-xl border-2 border-red-500 bg-red-100 text-red-700 hover:bg-red-200 transition-colors shadow-[0_3px_0_rgba(185,28,28,0.4)]"
+          className="font-fredoka font-bold text-xs px-3 py-1.5 rounded-full border-4 border-red-500 bg-red-100 text-red-700 hover:bg-red-200 transition-colors shadow-[0_4px_0_rgba(185,28,28,0.4)]"
         >
           Yes, leave
         </button>
@@ -27,7 +27,7 @@ export default function LeaveButton({ onLeave }) {
   return (
     <button
       onClick={() => setConfirming(true)}
-      className="flex items-center gap-1 text-xs font-bold text-ink/40 hover:text-red-500 transition-colors py-1"
+      className="flex items-center gap-1 font-fredoka font-bold text-xs text-ink/40 hover:text-red-500 transition-colors py-1"
       title="Leave game"
     >
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">

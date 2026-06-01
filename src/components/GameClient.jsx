@@ -106,6 +106,8 @@ import BackgroundCanvas from "./BackgroundCanvas";
 import Card from "./Card";
 import Timer from "./Timer";
 import LeaveButton from "./LeaveButton";
+import SettingsButton from "./SettingsButton";
+import { getSettings, onSettingsChange } from "../lib/audioSettings";
 import LandingScreen from "./phases/LandingScreen";
 import LobbyScreen from "./phases/LobbyScreen";
 import AnsweringScreen from "./phases/AnsweringScreen";
@@ -132,6 +134,38 @@ export default function GameClient() {
   const toastTimerRef = useRef(null);
   const countdownTimerRef = useRef(null);
   const burstTimerRef = useRef(null);
+  const musicRef = useRef(null);
+
+  // Background music — switches track based on whether in a room
+  useEffect(() => {
+    const track = roomState === null ? "/music/wild-deal.mp3" : "/music/jackpot-fracture.mp3";
+    const current = musicRef.current;
+    if (current && current._track === track) return;
+
+    if (current) { current.pause(); current.src = ""; }
+
+    const audio = new Audio(track);
+    audio._track = track;
+    audio.loop = true;
+    const { musicVol, muted } = getSettings();
+    audio.volume = muted ? 0 : musicVol;
+
+    const play = () => audio.play().catch(() => {});
+    play();
+    // Retry on first interaction if autoplay was blocked
+    document.addEventListener("click", play, { once: true });
+    document.addEventListener("touchstart", play, { once: true });
+
+    musicRef.current = audio;
+    return () => { audio.pause(); audio.src = ""; };
+  }, [roomState === null]);
+
+  // Sync music volume when settings change
+  useEffect(() => {
+    return onSettingsChange(({ musicVol, muted }) => {
+      if (musicRef.current) musicRef.current.volume = muted ? 0 : musicVol;
+    });
+  }, []);
 
   // Confetti burst on join/create
   useEffect(() => {
@@ -474,6 +508,7 @@ export default function GameClient() {
 
       <BackgroundCanvas />
       {showBurst && <ConfettiBurst />}
+      <SettingsButton />
 
       {!connected && (
         <div
@@ -490,9 +525,9 @@ export default function GameClient() {
         </div>
       )}
 
-      {/* Fullscreen pause overlay */}
+      {/* Fullscreen pause overlay — sits BELOW the card content (z-30 < z-50) */}
       {roomState?.paused && (
-        <div className="fixed inset-0 z-40 flex items-center justify-center pointer-events-none bg-black/30">
+        <div className="fixed inset-0 z-30 flex items-end justify-center pb-10 pointer-events-none bg-black/30">
           <span
             className="font-bungee-inline text-[18vw] leading-none text-quippy-yellow arcade-title animate-stamp"
             style={{ WebkitTextStroke: "6px #0b0b12", textShadow: "10px 10px 0 rgba(0,0,0,0.5)", filter: "url(#wobble-text)" }}
@@ -504,7 +539,7 @@ export default function GameClient() {
 
       {/* 3-2-1 countdown overlay */}
       {countdown !== null && (
-        <div className="fixed inset-0 z-40 flex items-center justify-center pointer-events-none">
+        <div className="fixed inset-0 z-40 flex items-center justify-center pointer-events-none bg-black/75">
           <span
             key={countdown}
             className="font-bungee-inline text-[22vw] leading-none text-quippy-yellow arcade-title animate-stamp"

@@ -52,7 +52,7 @@ export default function Card({ children, className = "", wide = false }) {
 
       {/* Corner star — outer g for CSS twinkle, inner g for SVG filter (no conflict) */}
       <svg
-        className="absolute top-[18px] right-[22px] w-[52px] h-[52px] pointer-events-none drop-shadow-[3px_3px_0_rgba(0,0,0,0.3)]"
+        className="absolute top-[18px] right-[32px] w-[52px] h-[52px] pointer-events-none drop-shadow-[3px_3px_0_rgba(0,0,0,0.3)]"
         viewBox="0 0 64 64"
         aria-hidden="true"
       >

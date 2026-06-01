@@ -1,6 +1,6 @@
 "use client";
 
-export default function ResultsScreen({ state, socketId, onPause, onResume }) {
+export default function ResultsScreen({ state, socketId }) {
   const results = state.voteResults || [];
 
   return (
@@ -14,14 +14,6 @@ export default function ResultsScreen({ state, socketId, onPause, onResume }) {
           <span className="font-fredoka font-bold text-xs bg-quippy-purple text-white px-3 py-1 rounded-full border-4 border-ink shadow-[2px_2px_0_rgba(0,0,0,0.3)]">
             Matchup {state.currentMatchup}/{state.totalMatchups}
           </span>
-        )}
-        {state.hostId === socketId && (
-          <button
-            onClick={state.paused ? onResume : onPause}
-            className="font-bungee text-[11px] px-2.5 py-1 rounded-full border-4 border-ink bg-ink text-paper shadow-[2px_2px_0_rgba(0,0,0,0.4)] hover:bg-ink/80 transition-colors"
-          >
-            {state.paused ? "RESUME" : "PAUSE"}
-          </button>
         )}
       </div>
       {/* ── Prompt ── */}

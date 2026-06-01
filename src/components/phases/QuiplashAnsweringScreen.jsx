@@ -3,7 +3,7 @@ import { useState } from "react";
 import Button from "../Button";
 import PromptText from "../PromptText";
 
-export default function QuiplashAnsweringScreen({ state, socketId, onSubmit, onPause, onResume }) {
+export default function QuiplashAnsweringScreen({ state, socketId, onSubmit }) {
   const [answer, setAnswer] = useState("");
   const [submitted, setSubmitted] = useState(false);
   const [localError, setLocalError] = useState("");
@@ -31,14 +31,6 @@ export default function QuiplashAnsweringScreen({ state, socketId, onSubmit, onP
         <span className="font-fredoka font-bold text-xs bg-quippy-pink text-white px-3 py-1 rounded-full border-4 border-ink shadow-[2px_2px_0_rgba(0,0,0,0.3)]">
           Quiplash
         </span>
-        {state.hostId === socketId && (
-          <button
-            onClick={state.paused ? onResume : onPause}
-            className="font-bungee text-[11px] px-2.5 py-1 rounded-full border-4 border-ink bg-ink text-paper shadow-[2px_2px_0_rgba(0,0,0,0.4)] hover:bg-ink/80 transition-colors"
-          >
-            {state.paused ? "RESUME" : "PAUSE"}
-          </button>
-        )}
       </div>
       {/* ── Private prompt ── */}
       {myPrompt ? (

@@ -3,7 +3,7 @@ import { useState } from "react";
 import Button from "../Button";
 import PromptText from "../PromptText";
 
-export default function AnsweringScreen({ state, socketId, onSubmit, onPause, onResume }) {
+export default function AnsweringScreen({ state, socketId, onSubmit }) {
   const [answer, setAnswer] = useState("");
   const [submitted, setSubmitted] = useState(false);
   const [localError, setLocalError] = useState("");
@@ -27,14 +27,6 @@ export default function AnsweringScreen({ state, socketId, onSubmit, onPause, on
         <span className="font-fredoka font-bold text-xs bg-quippy-purple text-white px-3 py-1 rounded-full border-4 border-ink shadow-[2px_2px_0_rgba(0,0,0,0.3)]">
           Round {state.round}/{state.totalRounds}
         </span>
-        {state.hostId === socketId && (
-          <button
-            onClick={state.paused ? onResume : onPause}
-            className="font-bungee text-[11px] px-2.5 py-1 rounded-full border-4 border-ink bg-ink text-paper shadow-[2px_2px_0_rgba(0,0,0,0.4)] hover:bg-ink/80 transition-colors"
-          >
-            {state.paused ? "RESUME" : "PAUSE"}
-          </button>
-        )}
       </div>
       {/* ── Prompt box ── */}
       <div className="my-4 mx-2 px-5 py-4 bg-ink rounded-2xl shadow-[4px_4px_0_rgba(0,0,0,0.3)]">

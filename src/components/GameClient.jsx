@@ -510,6 +510,16 @@ export default function GameClient() {
       {showBurst && <ConfettiBurst />}
       <SettingsButton />
 
+      {/* Host pause/resume — fixed bottom-center, only in-game */}
+      {roomState?.hostId === socketId && roomState?.phase && roomState.phase !== "lobby" && roomState.phase !== "gameOver" && (
+        <button
+          onClick={roomState.paused ? handleResume : handlePause}
+          className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 font-bungee text-sm px-6 py-2.5 rounded-full border-4 border-ink bg-ink text-paper shadow-[0_6px_0_rgba(0,0,0,0.5)] hover:bg-ink/80 active:translate-y-1 transition-transform select-none"
+        >
+          {roomState.paused ? "RESUME" : "PAUSE"}
+        </button>
+      )}
+
       {!connected && (
         <div
           className="fixed top-3 left-1/2 -translate-x-1/2 z-50 bg-red-600 text-white text-sm font-bungee px-5 py-2.5 rounded-full border-4 border-red-900 shadow-[0_4px_0_rgba(0,0,0,0.4)] blink tracking-wide"
@@ -527,7 +537,7 @@ export default function GameClient() {
 
       {/* Fullscreen pause overlay — sits BELOW the card content (z-30 < z-50) */}
       {roomState?.paused && (
-        <div className="fixed inset-0 z-30 flex items-end justify-center pb-10 pointer-events-none bg-black/30">
+        <div className="fixed inset-0 z-30 flex items-center justify-center pointer-events-none bg-black/30">
           <span
             className="font-bungee-inline text-[18vw] leading-none text-quippy-yellow arcade-title animate-stamp"
             style={{ WebkitTextStroke: "6px #0b0b12", textShadow: "10px 10px 0 rgba(0,0,0,0.5)", filter: "url(#wobble-text)" }}

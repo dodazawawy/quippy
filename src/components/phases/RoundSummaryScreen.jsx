@@ -1,6 +1,6 @@
 "use client";
 
-export default function RoundSummaryScreen({ state, socketId, onPause, onResume }) {
+export default function RoundSummaryScreen({ state, socketId }) {
   const scores = state.roundScores || [];
   const isLastRound = state.round >= state.totalRounds;
 
@@ -10,14 +10,6 @@ export default function RoundSummaryScreen({ state, socketId, onPause, onResume 
         <h2 className="font-bungee text-[22px] leading-tight tracking-[0.4px]">
           {isLastRound ? "Final Scores" : `Round ${state.round} Done!`}
         </h2>
-        {state.hostId === socketId && (
-          <button
-            onClick={state.paused ? onResume : onPause}
-            className="font-bungee text-[11px] px-2.5 py-1 rounded-full border-4 border-ink bg-ink text-paper shadow-[2px_2px_0_rgba(0,0,0,0.4)] hover:bg-ink/80 transition-colors"
-          >
-            {state.paused ? "RESUME" : "PAUSE"}
-          </button>
-        )}
       </div>
       <p className="font-fredoka font-semibold text-ink/55 text-sm mt-3 mb-4 text-center">
         {isLastRound ? "Tallying final scores..." : "Next round coming up..."}

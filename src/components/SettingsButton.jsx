@@ -40,7 +40,7 @@ export default function SettingsButton() {
           {/* Music volume */}
           <div className="mb-4">
             <div className="flex justify-between font-fredoka font-bold text-sm text-ink/70 mb-1.5">
-              <span>🎵 Music</span>
+              <span>Music</span>
               <span>{settings.muted ? "—" : `${Math.round(settings.musicVol * 100)}%`}</span>
             </div>
             <input
@@ -55,7 +55,7 @@ export default function SettingsButton() {
           {/* SFX volume */}
           <div className="mb-4">
             <div className="flex justify-between font-fredoka font-bold text-sm text-ink/70 mb-1.5">
-              <span>🔔 SFX</span>
+              <span>SFX</span>
               <span>{settings.muted ? "—" : `${Math.round(settings.sfxVol * 100)}%`}</span>
             </div>
             <input
@@ -77,7 +77,7 @@ export default function SettingsButton() {
                 : "bg-white/70 text-ink hover:bg-white/90",
             ].join(" ")}
           >
-            {settings.muted ? "🔇 Unmute" : "🔊 Mute All"}
+            {settings.muted ? "Unmute" : "Mute All"}
           </button>
         </div>
       )}

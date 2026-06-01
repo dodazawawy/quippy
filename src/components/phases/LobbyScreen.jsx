@@ -9,7 +9,9 @@ const PACK_OPTIONS = [
   { value: "gaming", label: "Gaming" },
   { value: "movies", label: "Movies" },
   { value: "tech", label: "Tech" },
-  { value: "fillblank", label: "Fill in the Blank" },
+  { value: "egypt", label: "Egypt" },
+  { value: "tiktok", label: "TikTok Brainrot" },
+  { value: "everything", label: "Everything" },
 ];
 
 function SettingRow({ label, value, onChange, options }) {

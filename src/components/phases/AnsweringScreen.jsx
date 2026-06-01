@@ -76,6 +76,7 @@ export default function AnsweringScreen({ state, socketId, onSubmit, onPause, on
             rows={3}
             value={answer}
             onChange={(e) => { setAnswer(e.target.value); setLocalError(""); }}
+            onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); handleSubmit(e); } }}
             className="input-arcade w-full py-3 resize-none"
             style={{ borderRadius: "16px" }}
           />

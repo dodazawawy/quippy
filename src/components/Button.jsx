@@ -1,6 +1,8 @@
 "use client";
+import { playClick } from "../lib/sounds";
 
-export default function Button({ children, variant = "primary", className = "", ...props }) {
+export default function Button({ children, variant = "primary", className = "", onClick, ...props }) {
+  function handleClick(e) { playClick(); onClick?.(e); }
   const base = [
     "px-5 py-3 rounded-full border-4 border-ink",
     "font-fredoka font-bold text-[19px] tracking-[0.4px] cursor-pointer",
@@ -30,6 +32,7 @@ export default function Button({ children, variant = "primary", className = "", 
   return (
     <button
       className={`${base} ${shadows[variant] || shadows.primary} ${colors[variant] || colors.primary} ${className}`}
+      onClick={handleClick}
       {...props}
     >
       {children}

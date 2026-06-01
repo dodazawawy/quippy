@@ -1,5 +1,35 @@
 "use client";
-import { useEffect, useRef, useState, useCallback } from "react";
+import { useEffect, useRef, useState, useCallback, useMemo } from "react";
+import { playCountdown, playGameStart, playTick } from "../lib/sounds";
+
+function ConfettiBurst() {
+  const colors = ["#ff4dd8", "#4dd7ff", "#fbbf24", "#7c5cff", "#22c55e", "#f97316"];
+  const pieces = useMemo(() => Array.from({ length: 60 }, (_, i) => ({
+    id: i,
+    color: colors[i % colors.length],
+    tx: `${(Math.random() - 0.5) * 520}px`,
+    ty: `${-(80 + Math.random() * 320)}px`,
+    tr: `${(Math.random() - 0.5) * 720}deg`,
+    delay: `${Math.random() * 0.45}s`,
+    size: 6 + Math.floor(Math.random() * 9),
+  })), []);
+  return (
+    <div className="fixed inset-0 pointer-events-none z-50">
+      {pieces.map((p) => (
+        <div key={p.id} style={{
+          position: "absolute",
+          left: `calc(50% - ${p.size / 2}px)`,
+          top: "50%",
+          width: p.size,
+          height: p.size * 0.6,
+          background: p.color,
+          "--tx": p.tx, "--ty": p.ty, "--tr": p.tr,
+          animation: `confetti-fly 1.3s ${p.delay} ease-out both`,
+        }} />
+      ))}
+    </div>
+  );
+}
 import { getSocket } from "../lib/socket";
 
 function LobbySidebar({ players, socketId }) {
@@ -94,11 +124,42 @@ export default function GameClient() {
   const [error, setError] = useState("");
   const [toast, setToast] = useState(null); // { message, id }
   const [countdown, setCountdown] = useState(null); // 3 | 2 | 1 | null
+  const [showBurst, setShowBurst] = useState(false);
   const socketRef = useRef(null);
   const prevPlayersRef = useRef([]);
   const prevPhaseRef = useRef(null);
+  const prevCountdownRef = useRef(null);
   const toastTimerRef = useRef(null);
   const countdownTimerRef = useRef(null);
+  const burstTimerRef = useRef(null);
+
+  // Confetti burst on join/create
+  useEffect(() => {
+    if (roomState?.roomCode) {
+      setShowBurst(true);
+      clearTimeout(burstTimerRef.current);
+      burstTimerRef.current = setTimeout(() => setShowBurst(false), 2000);
+    }
+  }, [roomState?.roomCode]);
+
+  // Countdown sounds (3-2-1) + game start fanfare
+  useEffect(() => {
+    if (countdown !== null) {
+      playCountdown(countdown);
+    } else if (prevCountdownRef.current !== null) {
+      playGameStart();
+    }
+    prevCountdownRef.current = countdown;
+  }, [countdown]);
+
+  // Timer tick for last 10 seconds
+  useEffect(() => {
+    const t = roomState?.timeLeft;
+    const phase = roomState?.phase;
+    if (t > 0 && t <= 10 && (phase === "answering" || phase === "voting")) {
+      playTick(t <= 3);
+    }
+  }, [roomState?.timeLeft]);
 
   const widePhases = ["answering", "voting", "results", "roundSummary", "gameOver"];
   const isWide = roomState && widePhases.includes(roomState.phase);
@@ -412,6 +473,7 @@ export default function GameClient() {
       </svg>
 
       <BackgroundCanvas />
+      {showBurst && <ConfettiBurst />}
 
       {!connected && (
         <div

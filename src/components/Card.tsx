@@ -1,6 +1,13 @@
 "use client";
+import { ReactNode } from "react";
 
-export default function Card({ children, className = "", wide = false }) {
+interface CardProps {
+  children: ReactNode;
+  className?: string;
+  wide?: boolean;
+}
+
+export default function Card({ children, className = "", wide = false }: CardProps) {
   return (
     <main
       className={[
@@ -50,7 +57,7 @@ export default function Card({ children, className = "", wide = false }) {
         </path>
       </svg>
 
-      {/* Corner star — outer g for CSS twinkle, inner g for SVG filter (no conflict) */}
+      {/* Corner star */}
       <svg
         className="absolute top-[18px] right-[32px] w-[52px] h-[52px] pointer-events-none drop-shadow-[3px_3px_0_rgba(0,0,0,0.3)]"
         viewBox="0 0 64 64"
@@ -66,9 +73,7 @@ export default function Card({ children, className = "", wide = false }) {
             </feDisplacementMap>
           </filter>
         </defs>
-        {/* Outer g: CSS twinkle animation only */}
         <g className="animate-twinkle" style={{ transformBox: "fill-box", transformOrigin: "center" }}>
-          {/* Inner g: SVG filter only — no CSS transform here */}
           <g filter="url(#wobble-star)">
             <ellipse className="star-saturn" cx="33" cy="28" rx="26" ry="12" />
             <path className="star-sparkle" d="M32 8l5 14 14 5-14 5-5 14-5-14-14-5 14-5z" />

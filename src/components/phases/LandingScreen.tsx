@@ -1,8 +1,9 @@
 "use client";
 import { useState } from "react";
 import Button from "../Button";
+import type { ConfettiParticle } from "../../types";
 
-const CONFETTI_PARTICLES = [
+const CONFETTI_PARTICLES: ConfettiParticle[] = [
   { color: "#ff4dd8", tx:  90, ty: -130, tr:  380, size: 10, round: true  },
   { color: "#fbbf24", tx: -70, ty: -155, tr: -310, size:  8, round: false },
   { color: "#7c5cff", tx: 145, ty:  -80, tr:  420, size: 12, round: false },
@@ -17,18 +18,24 @@ const CONFETTI_PARTICLES = [
   { color: "#f97316", tx: -40, ty: -160, tr: -410, size: 11, round: false },
 ];
 
-export default function LandingScreen({ onJoin, onCreate, error }) {
+interface Props {
+  onJoin: (name: string, roomCode: string) => void;
+  onCreate: (name: string) => void;
+  error?: string;
+}
+
+export default function LandingScreen({ onJoin, onCreate, error }: Props) {
   const [name, setName] = useState("");
   const [room, setRoom] = useState("");
-  const [mode, setMode] = useState(null); // null | "join" | "create"
+  const [mode, setMode] = useState<null | "join" | "create">(null);
   const [exiting, setExiting] = useState(false);
   const [showConfetti, setShowConfetti] = useState(false);
 
-  function normalizeRoom(val) {
+  function normalizeRoom(val: string) {
     return val.trim().toUpperCase().replace(/[^A-Z]/g, "").slice(0, 4);
   }
 
-  function selectMode(newMode) {
+  function selectMode(newMode: "join" | "create") {
     setExiting(true);
     setTimeout(() => {
       setMode(newMode);
@@ -36,12 +43,12 @@ export default function LandingScreen({ onJoin, onCreate, error }) {
     }, 180);
   }
 
-  function handleJoin(e) {
+  function handleJoin(e: React.FormEvent) {
     e.preventDefault();
     onJoin(name.trim(), normalizeRoom(room));
   }
 
-  function handleCreate(e) {
+  function handleCreate(e: React.FormEvent) {
     e.preventDefault();
     setShowConfetti(true);
     onCreate(name.trim());
@@ -114,9 +121,9 @@ export default function LandingScreen({ onJoin, onCreate, error }) {
                     background: p.color,
                     borderRadius: p.round ? "50%" : "3px",
                     border: "2px solid rgba(11,11,18,0.4)",
-                    "--tx": p.tx + "px",
-                    "--ty": p.ty + "px",
-                    "--tr": p.tr + "deg",
+                    ["--tx" as string]: p.tx + "px",
+                    ["--ty" as string]: p.ty + "px",
+                    ["--tr" as string]: p.tr + "deg",
                     animation: `confetti-fly 0.65s cubic-bezier(0.1,0.8,0.5,1) ${i * 25}ms both`,
                   }}
                 />

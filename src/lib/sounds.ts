@@ -1,20 +1,22 @@
 import { getSettings } from "./audioSettings";
 
-let _ctx = null;
+let _ctx: AudioContext | null = null;
 
-function ctx() {
+function ctx(): AudioContext | null {
   if (typeof window === "undefined") return null;
-  if (!_ctx) _ctx = new (window.AudioContext || window.webkitAudioContext)();
+  const AC = window.AudioContext ?? (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+  if (!AC) return null;
+  if (!_ctx) _ctx = new AC();
   if (_ctx.state === "suspended") _ctx.resume();
   return _ctx;
 }
 
-function sfxGain(base) {
+function sfxGain(base: number): number {
   const { sfxVol, muted } = getSettings();
   return muted ? 0 : base * sfxVol;
 }
 
-export function playClick() {
+export function playClick(): void {
   try {
     const c = ctx(); if (!c) return;
     const g = sfxGain(0.14); if (!g) return;
@@ -29,7 +31,7 @@ export function playClick() {
   } catch {}
 }
 
-export function playTick(urgent = false) {
+export function playTick(urgent = false): void {
   try {
     const c = ctx(); if (!c) return;
     const g = sfxGain(urgent ? 0.18 : 0.1); if (!g) return;
@@ -43,7 +45,7 @@ export function playTick(urgent = false) {
   } catch {}
 }
 
-export function playCountdown(n) {
+export function playCountdown(n: number): void {
   try {
     const c = ctx(); if (!c) return;
     const g = sfxGain(0.07); if (!g) return;
@@ -58,11 +60,12 @@ export function playCountdown(n) {
   } catch {}
 }
 
-export function playGameStart() {
+export function playGameStart(): void {
   try {
     const c = ctx(); if (!c) return;
     const g = sfxGain(0.18); if (!g) return;
-    [[0, 440], [0.1, 550], [0.2, 660], [0.32, 880]].forEach(([t, freq]) => {
+    const notes: [number, number][] = [[0, 440], [0.1, 550], [0.2, 660], [0.32, 880]];
+    notes.forEach(([t, freq]) => {
       const osc = c.createOscillator(), gain = c.createGain();
       osc.type = "sine";
       osc.frequency.value = freq;

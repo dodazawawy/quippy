@@ -2,18 +2,25 @@
 import { useState } from "react";
 import Button from "../Button";
 import PromptText from "../PromptText";
+import type { RoomState } from "../../types";
 
-export default function AnsweringScreen({ state, socketId, onSubmit }) {
+interface Props {
+  state: RoomState;
+  socketId: string | null;
+  onSubmit: (answer: string, onSuccess: () => void) => void;
+}
+
+export default function AnsweringScreen({ state, socketId, onSubmit }: Props) {
   const [answer, setAnswer] = useState("");
   const [submitted, setSubmitted] = useState(false);
   const [localError, setLocalError] = useState("");
 
-  const hasSubmitted = state.submitted?.includes(socketId);
+  const hasSubmitted = state.submitted?.includes(socketId ?? "");
   const submittedCount = state.submitted?.length || 0;
   const totalPlayers = state.players?.length || 0;
   const done = hasSubmitted || submitted;
 
-  function handleSubmit(e) {
+  function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!answer.trim()) { setLocalError("Can't be empty!"); return; }
     setLocalError("");
@@ -30,7 +37,7 @@ export default function AnsweringScreen({ state, socketId, onSubmit }) {
       </div>
       {/* ── Prompt box ── */}
       <div className="my-4 mx-2 px-5 py-4 bg-ink rounded-2xl shadow-[4px_4px_0_rgba(0,0,0,0.3)]">
-        <PromptText text={state.prompt} className="font-fredoka font-bold text-xl text-paper leading-snug" />
+        <PromptText text={state.prompt ?? ""} className="font-fredoka font-bold text-xl text-paper leading-snug" />
       </div>
 
       {done ? (

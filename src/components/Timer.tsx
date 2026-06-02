@@ -1,6 +1,11 @@
 "use client";
 
-export default function Timer({ seconds, total }) {
+interface TimerProps {
+  seconds: number;
+  total: number;
+}
+
+export default function Timer({ seconds, total }: TimerProps) {
   const pct = total > 0 ? Math.max(0, seconds / total) : 0;
   const danger = seconds <= 10;
   const warn = !danger && seconds <= 20;
@@ -13,10 +18,7 @@ export default function Timer({ seconds, total }) {
       style={{ animationDelay: "0.3s" }}
     >
       <span
-        className={[
-          "font-bungee text-2xl min-w-[2.2rem] text-center leading-none",
-          danger ? "timer-danger" : "",
-        ].join(" ")}
+        className={["font-bungee text-2xl min-w-[2.2rem] text-center leading-none", danger ? "timer-danger" : ""].join(" ")}
         style={{ color: textColor }}
       >
         {seconds}

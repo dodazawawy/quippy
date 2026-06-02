@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import Button from "../Button";
+import type { RoomState } from "../../types";
 
 const PACK_OPTIONS = [
   { value: "general", label: "General" },
@@ -14,7 +15,19 @@ const PACK_OPTIONS = [
   { value: "everything", label: "Everything" },
 ];
 
-function SettingRow({ label, value, onChange, options }) {
+interface SettingOption {
+  value: string | number;
+  label: string;
+}
+
+interface SettingRowProps {
+  label: string;
+  value: string | number;
+  onChange: (v: string | number) => void;
+  options: SettingOption[];
+}
+
+function SettingRow({ label, value, onChange, options }: SettingRowProps) {
   return (
     <div>
       <p className="font-fredoka font-bold text-sm text-ink/60 mb-1.5">{label}</p>
@@ -39,7 +52,16 @@ function SettingRow({ label, value, onChange, options }) {
   );
 }
 
-export default function LobbyScreen({ state, socketId, onStart, onConfigure, onLeave, error }) {
+interface Props {
+  state: RoomState;
+  socketId: string | null;
+  onStart: () => void;
+  onConfigure?: (config: Record<string, unknown>) => void;
+  onLeave: () => void;
+  error?: string;
+}
+
+export default function LobbyScreen({ state, socketId, onStart, onConfigure, onLeave, error }: Props) {
   const isHost = state.hostId === socketId;
   const playerCount = state.players?.length || 0;
   const canStart = isHost && playerCount >= 2;
@@ -51,7 +73,7 @@ export default function LobbyScreen({ state, socketId, onStart, onConfigure, onL
   const votingTimer = state.votingTimerTotal || 30;
   const promptPack = state.promptPack || "general";
 
-  function configure(patch) {
+  function configure(patch: Record<string, unknown>) {
     onConfigure?.({ gameMode, totalRounds, answerTimer, votingTimer, promptPack, ...patch });
   }
 
@@ -74,7 +96,6 @@ export default function LobbyScreen({ state, socketId, onStart, onConfigure, onL
           {gameMode === "quiplash" ? "Quiplash" : "Classic"} · {totalRounds} rounds
         </span>
       </div>
-
 
       {error && (
         <p className="font-fredoka font-semibold text-red-600 text-sm mb-3 bg-red-50 border-4 border-red-200 rounded-2xl px-3 py-2" role="alert">

@@ -1,7 +1,37 @@
 "use client";
 import { useEffect, useRef, memo } from "react";
 
-const BLOB_DEFS = [
+interface BlobDef {
+  x: number;
+  y: number;
+  r: number;
+  vx: number;
+  vy: number;
+  c: string;
+}
+
+interface BlobSprite extends BlobDef {
+  sprite: HTMLCanvasElement;
+}
+
+interface ConfettiPiece {
+  x: number;
+  y: number;
+  size: number;
+  speed: number;
+  drift: number;
+  rot: number;
+  color: string;
+}
+
+interface GrainDot {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+}
+
+const BLOB_DEFS: BlobDef[] = [
   { x: 120, y: 120, r: 150, vx: 0.18, vy: 0.12, c: "rgba(255,77,216,0.18)" },
   { x: 520, y: 180, r: 180, vx: -0.14, vy: 0.16, c: "rgba(77,215,255,0.16)" },
   { x: 260, y: 520, r: 220, vx: 0.12, vy: -0.15, c: "rgba(124,92,255,0.16)" },
@@ -9,12 +39,12 @@ const BLOB_DEFS = [
 ];
 
 // Pre-render each blob to an offscreen canvas once — drawImage is a GPU blit
-function makeBlobSprites() {
+function makeBlobSprites(): BlobSprite[] {
   return BLOB_DEFS.map((def) => {
     const oc = document.createElement("canvas");
     oc.width = def.r * 2;
     oc.height = def.r * 2;
-    const octx = oc.getContext("2d");
+    const octx = oc.getContext("2d")!;
     const grad = octx.createRadialGradient(def.r, def.r, 0, def.r, def.r, def.r);
     grad.addColorStop(0, def.c);
     grad.addColorStop(1, "rgba(0,0,0,0)");
@@ -26,7 +56,7 @@ function makeBlobSprites() {
   });
 }
 
-function makeConfetti() {
+function makeConfetti(): ConfettiPiece[] {
   const colors = ["#ff4dd8", "#4dd7ff", "#fbbf24", "#7c5cff", "#22c55e"];
   return Array.from({ length: 48 }, (_, i) => ({
     x: Math.random() * (typeof window !== "undefined" ? window.innerWidth : 1200),
@@ -40,7 +70,7 @@ function makeConfetti() {
 }
 
 // Linear grain — no sin/cos per dot per frame
-function makeGrain(w, h) {
+function makeGrain(w: number, h: number): GrainDot[] {
   const count = Math.floor((w * h) / 18000);
   return Array.from({ length: count }, () => ({
     x: Math.random() * w,
@@ -51,30 +81,31 @@ function makeGrain(w, h) {
 }
 
 function BackgroundCanvas() {
-  const canvasRef = useRef(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const ctx = canvas.getContext("2d");
+    const ctx = canvas.getContext("2d")!;
 
     const blobs = makeBlobSprites();
     const confetti = makeConfetti();
-    let grain = [];
+    let grain: GrainDot[] = [];
     let pointer = { x: 0, y: 0 };
-    let rafId;
+    let rafId: number;
 
     // Cached geometry — rebuilt only on resize, never read inside RAF
-    let w = 0, h = 0, dpr = 1, bgGradient = null;
+    let w = 0, h = 0, dpr = 1;
+    let bgGradient: CanvasGradient | null = null;
 
     function buildCache() {
       dpr = Math.max(1, Math.min(2, window.devicePixelRatio || 1));
       w = window.innerWidth;
       h = window.innerHeight;
-      canvas.width = Math.floor(w * dpr);
-      canvas.height = Math.floor(h * dpr);
-      canvas.style.width = "100%";
-      canvas.style.height = "100%";
+      canvas!.width = Math.floor(w * dpr);
+      canvas!.height = Math.floor(h * dpr);
+      canvas!.style.width = "100%";
+      canvas!.style.height = "100%";
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       bgGradient = ctx.createLinearGradient(0, 0, 0, h);
       bgGradient.addColorStop(0, "#1b1145");
@@ -82,18 +113,18 @@ function BackgroundCanvas() {
       grain = makeGrain(w, h);
     }
 
-    function onPointer(e) { pointer = { x: e.clientX, y: e.clientY }; }
+    function onPointer(e: PointerEvent) { pointer = { x: e.clientX, y: e.clientY }; }
 
     buildCache();
     pointer = { x: w / 2, y: h / 2 };
     window.addEventListener("resize", buildCache);
     window.addEventListener("pointermove", onPointer);
 
-    function draw(timeMs) {
+    function draw(timeMs: number) {
       ctx.clearRect(0, 0, w, h);
 
       // Background — cached gradient, no allocation
-      ctx.fillStyle = bgGradient;
+      ctx.fillStyle = bgGradient!;
       ctx.fillRect(0, 0, w, h);
 
       // Blobs — drawImage is a GPU texture blit, zero JS gradient work

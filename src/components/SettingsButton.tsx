@@ -1,19 +1,19 @@
 "use client";
 import { useState, useEffect, useRef } from "react";
 import { getSettings, updateSettings, onSettingsChange } from "../lib/audioSettings";
+import type { AudioSettings } from "../types";
 
 export default function SettingsButton() {
   const [open, setOpen] = useState(false);
-  const [settings, setSettings] = useState(() => getSettings());
-  const panelRef = useRef(null);
+  const [settings, setSettings] = useState<AudioSettings>(() => getSettings());
+  const panelRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => onSettingsChange(setSettings), []);
 
-  // Close on outside click
   useEffect(() => {
     if (!open) return;
-    function onDown(e) {
-      if (!panelRef.current?.contains(e.target)) setOpen(false);
+    function onDown(e: MouseEvent | TouchEvent) {
+      if (!panelRef.current?.contains(e.target as Node)) setOpen(false);
     }
     document.addEventListener("mousedown", onDown);
     document.addEventListener("touchstart", onDown);
@@ -37,7 +37,6 @@ export default function SettingsButton() {
         <div className="absolute top-14 right-0 w-64 bg-paper border-4 border-ink rounded-2xl p-4 shadow-[6px_6px_0_rgba(0,0,0,0.45)] animate-slide-up">
           <p className="font-bungee text-sm text-ink mb-4 tracking-wide">SETTINGS</p>
 
-          {/* Music volume */}
           <div className="mb-4">
             <div className="flex justify-between font-fredoka font-bold text-sm text-ink/70 mb-1.5">
               <span>Music</span>
@@ -52,7 +51,6 @@ export default function SettingsButton() {
             />
           </div>
 
-          {/* SFX volume */}
           <div className="mb-4">
             <div className="flex justify-between font-fredoka font-bold text-sm text-ink/70 mb-1.5">
               <span>SFX</span>
@@ -67,14 +65,11 @@ export default function SettingsButton() {
             />
           </div>
 
-          {/* Mute toggle */}
           <button
             onClick={() => updateSettings({ muted: !settings.muted })}
             className={[
               "w-full font-fredoka font-bold text-sm py-2 rounded-full border-4 border-ink transition-colors",
-              settings.muted
-                ? "bg-ink text-paper"
-                : "bg-white/70 text-ink hover:bg-white/90",
+              settings.muted ? "bg-ink text-paper" : "bg-white/70 text-ink hover:bg-white/90",
             ].join(" ")}
           >
             {settings.muted ? "Unmute" : "Mute All"}

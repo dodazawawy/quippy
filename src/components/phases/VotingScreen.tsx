@@ -1,20 +1,26 @@
 "use client";
 import { useState } from "react";
 import PromptText from "../PromptText";
+import type { RoomState } from "../../types";
 
-export default function VotingScreen({ state, socketId, onVote }) {
-  const [selected, setSelected] = useState(null);
+interface Props {
+  state: RoomState;
+  socketId: string | null;
+  onVote: (optionId: string, onSuccess: () => void) => void;
+}
+
+export default function VotingScreen({ state, socketId, onVote }: Props) {
+  const [selected, setSelected] = useState<string | null>(null);
   const [voted, setVoted] = useState(false);
 
-  const hasVoted = state.votes?.includes(socketId);
+  const hasVoted = state.votes?.includes(socketId ?? "");
   const votedCount = state.votes?.length || 0;
   const totalPlayers = state.players?.length || 0;
   const options = state.voteOptions || [];
   const myAnonId = state.myAnonId ?? null;
   const isQuiplash = state.gameMode === "quiplash";
-  const votingTotal = state.votingTimerTotal ?? 30;
 
-  function handleVote(optionId) {
+  function handleVote(optionId: string) {
     if (voted || hasVoted) return;
     setSelected(optionId);
     onVote(optionId, () => setVoted(true));
@@ -34,9 +40,9 @@ export default function VotingScreen({ state, socketId, onVote }) {
         )}
       </div>
       {/* ── Quiplash contestant banner ── */}
-      {isQuiplash && state.matchupPlayerNames?.length > 0 && (
+      {isQuiplash && (state.matchupPlayerNames?.length ?? 0) > 0 && (
         <div className="my-3 flex items-center justify-center gap-1.5 flex-wrap">
-          {state.matchupPlayerNames.map((name, i) => (
+          {state.matchupPlayerNames!.map((name, i) => (
             <span key={name} className="flex items-center gap-1.5">
               {i > 0 && (
                 <span className="font-bungee text-sm text-quippy-pink">VS</span>
@@ -51,7 +57,7 @@ export default function VotingScreen({ state, socketId, onVote }) {
 
       {/* ── Prompt ── */}
       <div className="my-4 px-5 py-4 bg-ink rounded-2xl border-4 border-ink shadow-[6px_6px_0_rgba(0,0,0,0.35)]">
-        <PromptText text={state.votePrompt} className="font-fredoka font-bold text-xl text-paper leading-snug" />
+        <PromptText text={state.votePrompt ?? ""} className="font-fredoka font-bold text-xl text-paper leading-snug" />
       </div>
 
       {voted || hasVoted ? (

@@ -2,19 +2,26 @@
 import { useState } from "react";
 import Button from "../Button";
 import PromptText from "../PromptText";
+import type { RoomState } from "../../types";
 
-export default function QuiplashAnsweringScreen({ state, socketId, onSubmit }) {
+interface Props {
+  state: RoomState;
+  socketId: string | null;
+  onSubmit: (answer: string, onSuccess: () => void) => void;
+}
+
+export default function QuiplashAnsweringScreen({ state, socketId, onSubmit }: Props) {
   const [answer, setAnswer] = useState("");
   const [submitted, setSubmitted] = useState(false);
   const [localError, setLocalError] = useState("");
 
-  const hasSubmitted = state.submitted?.includes(socketId);
+  const hasSubmitted = state.submitted?.includes(socketId ?? "");
   const submittedCount = state.submitted?.length || 0;
   const totalPlayers = state.players?.length || 0;
   const done = hasSubmitted || submitted;
   const myPrompt = state.myPrompt;
 
-  function handleSubmit(e) {
+  function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!answer.trim()) { setLocalError("Can't be empty!"); return; }
     setLocalError("");

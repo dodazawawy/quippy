@@ -1,9 +1,17 @@
 "use client";
 import Button from "../Button";
+import type { RoomState } from "../../types";
 
 const PODIUM_HEIGHTS = ["h-20", "h-28", "h-16"]; // 2nd, 1st, 3rd
 
-export default function GameOverScreen({ state, socketId, onRestart, onLeave }) {
+interface Props {
+  state: RoomState;
+  socketId: string | null;
+  onRestart: () => void;
+  onLeave: () => void;
+}
+
+export default function GameOverScreen({ state, socketId, onRestart, onLeave }: Props) {
   const scores = state.finalScores || [];
   const isHost = state.hostId === socketId;
   const winner = scores[0];

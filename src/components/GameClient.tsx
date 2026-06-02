@@ -1,10 +1,21 @@
 "use client";
 import { useEffect, useRef, useState, useCallback, useMemo } from "react";
 import { playCountdown, playGameStart, playTick } from "../lib/sounds";
+import type { RoomState, PlayerInfo, ToastState } from "../types";
+
+interface ConfettiPieceData {
+  id: number;
+  color: string;
+  tx: string;
+  ty: string;
+  tr: string;
+  delay: string;
+  size: number;
+}
 
 function ConfettiBurst() {
   const colors = ["#ff4dd8", "#4dd7ff", "#fbbf24", "#7c5cff", "#22c55e", "#f97316"];
-  const pieces = useMemo(() => Array.from({ length: 60 }, (_, i) => ({
+  const pieces = useMemo<ConfettiPieceData[]>(() => Array.from({ length: 60 }, (_, i) => ({
     id: i,
     color: colors[i % colors.length],
     tx: `${(Math.random() - 0.5) * 520}px`,
@@ -23,18 +34,26 @@ function ConfettiBurst() {
           width: p.size,
           height: p.size * 0.6,
           background: p.color,
-          "--tx": p.tx, "--ty": p.ty, "--tr": p.tr,
+          ["--tx" as string]: p.tx,
+          ["--ty" as string]: p.ty,
+          ["--tr" as string]: p.tr,
           animation: `confetti-fly 1.3s ${p.delay} ease-out both`,
         }} />
       ))}
     </div>
   );
 }
+
 import { getSocket } from "../lib/socket";
 
-function LobbySidebar({ players, socketId }) {
-  const prevIdsRef = useRef(new Set());
-  const newIds = new Set();
+interface LobbySidebarProps {
+  players: PlayerInfo[];
+  socketId: string | null;
+}
+
+function LobbySidebar({ players, socketId }: LobbySidebarProps) {
+  const prevIdsRef = useRef(new Set<string>());
+  const newIds = new Set<string>();
   for (const p of players) {
     if (!prevIdsRef.current.has(p.id)) newIds.add(p.id);
   }
@@ -102,6 +121,7 @@ function LobbySidebar({ players, socketId }) {
     </div>
   );
 }
+
 import BackgroundCanvas from "./BackgroundCanvas";
 import Card from "./Card";
 import Timer from "./Timer";
@@ -120,21 +140,21 @@ import GameOverScreen from "./phases/GameOverScreen";
 const SESSION_TOKEN_KEY = "quippy_session_token";
 
 export default function GameClient() {
-  const [socketId, setSocketId] = useState(null);
+  const [socketId, setSocketId] = useState<string | null>(null);
   const [connected, setConnected] = useState(false);
-  const [roomState, setRoomState] = useState(null);
+  const [roomState, setRoomState] = useState<RoomState | null>(null);
   const [error, setError] = useState("");
-  const [toast, setToast] = useState(null); // { message, id }
-  const [countdown, setCountdown] = useState(null); // 3 | 2 | 1 | null
+  const [toast, setToast] = useState<ToastState | null>(null);
+  const [countdown, setCountdown] = useState<number | null>(null);
   const [showBurst, setShowBurst] = useState(false);
-  const socketRef = useRef(null);
-  const prevPlayersRef = useRef([]);
-  const prevPhaseRef = useRef(null);
-  const prevCountdownRef = useRef(null);
-  const toastTimerRef = useRef(null);
-  const countdownTimerRef = useRef(null);
-  const burstTimerRef = useRef(null);
-  const musicRef = useRef(null);
+  const socketRef = useRef<ReturnType<typeof getSocket> | null>(null);
+  const prevPlayersRef = useRef<PlayerInfo[]>([]);
+  const prevPhaseRef = useRef<string | null>(null);
+  const prevCountdownRef = useRef<number | null>(null);
+  const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const countdownTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const burstTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const musicRef = useRef<(HTMLAudioElement & { _track?: string }) | null>(null);
 
   // Background music — switches track based on whether in a room
   useEffect(() => {
@@ -144,8 +164,7 @@ export default function GameClient() {
 
     if (current) { current.pause(); current.src = ""; }
 
-    const audio = new Audio(track);
-    audio._track = track;
+    const audio = Object.assign(new Audio(track), { _track: track });
     audio.loop = true;
 
     const play = () => {
@@ -160,7 +179,7 @@ export default function GameClient() {
 
     musicRef.current = audio;
     return () => { audio.pause(); audio.src = ""; };
-  }, [roomState === null]);
+  }, [roomState === null]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Sync music volume when settings change
   useEffect(() => {
@@ -168,7 +187,6 @@ export default function GameClient() {
       const audio = musicRef.current;
       if (!audio) return;
       audio.volume = muted ? 0 : musicVol;
-      // Start playback if unmuting and audio hasn't started yet
       if (!muted && audio.paused) audio.play().catch(() => {});
     });
   }, []);
@@ -177,7 +195,7 @@ export default function GameClient() {
   useEffect(() => {
     if (roomState?.roomCode) {
       setShowBurst(true);
-      clearTimeout(burstTimerRef.current);
+      if (burstTimerRef.current) clearTimeout(burstTimerRef.current);
       burstTimerRef.current = setTimeout(() => setShowBurst(false), 2000);
     }
   }, [roomState?.roomCode]);
@@ -196,16 +214,16 @@ export default function GameClient() {
   useEffect(() => {
     const t = roomState?.timeLeft;
     const phase = roomState?.phase;
-    if (t > 0 && t <= 10 && (phase === "answering" || phase === "voting")) {
+    if (t && t > 0 && t <= 10 && (phase === "answering" || phase === "voting")) {
       playTick(t <= 3);
     }
-  }, [roomState?.timeLeft]);
+  }, [roomState?.timeLeft]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const widePhases = ["answering", "voting", "results", "roundSummary", "gameOver"];
   const isWide = roomState && widePhases.includes(roomState.phase);
 
   // Save reconnect token to sessionStorage
-  function saveToken(token) {
+  function saveToken(token: string) {
     if (token && typeof sessionStorage !== "undefined") {
       sessionStorage.setItem(SESSION_TOKEN_KEY, token);
     }
@@ -215,7 +233,7 @@ export default function GameClient() {
       sessionStorage.removeItem(SESSION_TOKEN_KEY);
     }
   }
-  function getToken() {
+  function getToken(): string | null {
     if (typeof sessionStorage === "undefined") return null;
     return sessionStorage.getItem(SESSION_TOKEN_KEY) || null;
   }
@@ -225,21 +243,20 @@ export default function GameClient() {
     socketRef.current = socket;
 
     function onConnect() {
-      setSocketId(socket.id);
+      setSocketId(socket.id ?? null);
       setConnected(true);
 
       // Attempt to reconnect with stored session token
       const token = getToken();
       if (token) {
-        socket.emit("room:reconnect", { token }, (res) => {
+        socket.emit("room:reconnect", { token }, (res: RoomState & { ok: boolean; token?: string }) => {
           if (res?.ok) {
-            saveToken(res.token);
+            if (res.token) saveToken(res.token);
             prevPlayersRef.current = res.players || [];
             prevPhaseRef.current = res.phase;
             setRoomState(res);
             setError("");
           } else {
-            // Token invalid/expired — clear it, let user re-join
             clearToken();
           }
         });
@@ -250,13 +267,12 @@ export default function GameClient() {
       setConnected(false);
     }
 
-    function onRoomUpdate(snapshot) {
+    function onRoomUpdate(snapshot: RoomState) {
       const prev = prevPlayersRef.current;
       const next = snapshot.players || [];
 
-      // Detect player leave (connected → false) or new join
       const prevMap = new Map(prev.map((p) => [p.id, p]));
-      let msg = null;
+      let msg: string | null = null;
       for (const p of next) {
         const was = prevMap.get(p.id);
         const myId = socketRef.current?.id;
@@ -267,7 +283,7 @@ export default function GameClient() {
         }
       }
       if (msg) {
-        clearTimeout(toastTimerRef.current);
+        if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
         setToast({ message: msg, id: Date.now() });
         toastTimerRef.current = setTimeout(() => setToast(null), 3000);
       }
@@ -278,11 +294,11 @@ export default function GameClient() {
       if (wasLobby && nowAnswering) {
         let n = 3;
         setCountdown(n);
-        clearInterval(countdownTimerRef.current);
+        if (countdownTimerRef.current) clearInterval(countdownTimerRef.current);
         countdownTimerRef.current = setInterval(() => {
           n -= 1;
           if (n <= 0) {
-            clearInterval(countdownTimerRef.current);
+            if (countdownTimerRef.current) clearInterval(countdownTimerRef.current);
             setCountdown(null);
           } else {
             setCountdown(n);
@@ -301,7 +317,7 @@ export default function GameClient() {
     socket.on("room:update", onRoomUpdate);
 
     if (socket.connected) {
-      setSocketId(socket.id);
+      setSocketId(socket.id ?? null);
       setConnected(true);
     }
 
@@ -312,35 +328,34 @@ export default function GameClient() {
     };
   }, []);
 
-  const handleJoin = useCallback((name, roomCode) => {
+  const handleJoin = useCallback((name: string, roomCode: string) => {
     if (!name) { setError("Please enter a username."); return; }
     if (roomCode.length !== 4) { setError("Room code must be 4 letters."); return; }
     setError("");
-    socketRef.current?.emit("room:join", { name, roomCode }, (res) => {
+    socketRef.current?.emit("room:join", { name, roomCode }, (res: RoomState & { ok: boolean; token?: string; error?: string }) => {
       if (!res?.ok) { setError(res?.error || "Could not join room."); return; }
-      saveToken(res.token);
-      // Seed so first room:update doesn't toast all existing players as "new"
+      if (res.token) saveToken(res.token);
       prevPlayersRef.current = res.players || [];
       prevPhaseRef.current = res.phase;
       setRoomState(res);
     });
   }, []);
 
-  const handleCreate = useCallback((name) => {
+  const handleCreate = useCallback((name: string) => {
     if (!name) { setError("Please enter a username."); return; }
     setError("");
-    socketRef.current?.emit("room:create", { name }, (res) => {
+    socketRef.current?.emit("room:create", { name }, (res: RoomState & { ok: boolean; token?: string; error?: string }) => {
       if (!res?.ok) { setError(res?.error || "Could not create room."); return; }
-      saveToken(res.token);
+      if (res.token) saveToken(res.token);
       prevPlayersRef.current = res.players || [];
       prevPhaseRef.current = res.phase;
       setRoomState(res);
     });
   }, []);
 
-  const handleConfigure = useCallback((config) => {
+  const handleConfigure = useCallback((config: Record<string, unknown>) => {
     if (!roomState?.roomCode) return;
-    socketRef.current?.emit("room:configure", { roomCode: roomState.roomCode, config }, (res) => {
+    socketRef.current?.emit("room:configure", { roomCode: roomState.roomCode, config }, (res: RoomState & { ok: boolean; error?: string }) => {
       if (!res?.ok) setError(res?.error || "Could not update settings.");
       else setRoomState(res);
     });
@@ -348,22 +363,22 @@ export default function GameClient() {
 
   const handleStart = useCallback(() => {
     if (!roomState?.roomCode) return;
-    socketRef.current?.emit("room:start", { roomCode: roomState.roomCode }, (res) => {
+    socketRef.current?.emit("room:start", { roomCode: roomState.roomCode }, (res: { ok: boolean; error?: string }) => {
       if (!res?.ok) setError(res?.error || "Could not start game.");
     });
   }, [roomState?.roomCode]);
 
-  const handleAnswer = useCallback((answer, onSuccess) => {
+  const handleAnswer = useCallback((answer: string, onSuccess?: () => void) => {
     if (!roomState?.roomCode) return;
-    socketRef.current?.emit("game:answer", { roomCode: roomState.roomCode, answer }, (res) => {
+    socketRef.current?.emit("game:answer", { roomCode: roomState.roomCode, answer }, (res: { ok: boolean; error?: string }) => {
       if (!res?.ok) { setError(res?.error || "Could not submit answer."); return; }
       onSuccess?.();
     });
   }, [roomState?.roomCode]);
 
-  const handleVote = useCallback((optionId, onSuccess) => {
+  const handleVote = useCallback((optionId: string, onSuccess?: () => void) => {
     if (!roomState?.roomCode) return;
-    socketRef.current?.emit("game:vote", { roomCode: roomState.roomCode, optionId }, (res) => {
+    socketRef.current?.emit("game:vote", { roomCode: roomState.roomCode, optionId }, (res: { ok: boolean; error?: string }) => {
       if (!res?.ok) { setError(res?.error || "Could not submit vote."); return; }
       onSuccess?.();
     });
@@ -371,7 +386,7 @@ export default function GameClient() {
 
   const handleRestart = useCallback(() => {
     if (!roomState?.roomCode) return;
-    socketRef.current?.emit("room:restart", { roomCode: roomState.roomCode }, (res) => {
+    socketRef.current?.emit("room:restart", { roomCode: roomState.roomCode }, (res: { ok: boolean; error?: string }) => {
       if (!res?.ok) setError(res?.error || "Could not restart.");
     });
   }, [roomState?.roomCode]);
@@ -423,8 +438,6 @@ export default function GameClient() {
             state={roomState}
             socketId={socketId}
             onSubmit={handleAnswer}
-            onPause={handlePause}
-            onResume={handleResume}
           />
         );
       }
@@ -434,8 +447,6 @@ export default function GameClient() {
           state={roomState}
           socketId={socketId}
           onSubmit={handleAnswer}
-          onPause={handlePause}
-          onResume={handleResume}
         />
       );
     }
@@ -447,8 +458,6 @@ export default function GameClient() {
           state={roomState}
           socketId={socketId}
           onVote={handleVote}
-          onPause={handlePause}
-          onResume={handleResume}
         />
       );
     }
@@ -458,14 +467,13 @@ export default function GameClient() {
         <ResultsScreen
           key={isQuiplash ? `${roomState.round}-${roomState.currentMatchup}` : roomState.votePrompt}
           state={roomState}
-          onPause={handlePause}
-          onResume={handleResume}
+          socketId={socketId}
         />
       );
     }
 
     if (phase === "roundSummary") {
-      return <RoundSummaryScreen state={roomState} socketId={socketId} onPause={handlePause} onResume={handleResume} />;
+      return <RoundSummaryScreen state={roomState} socketId={socketId} />;
     }
 
     if (phase === "gameOver") {
@@ -576,9 +584,9 @@ export default function GameClient() {
           <>
             {/* Outside-card timer */}
             {showTimer && !countdown && (
-              <Timer seconds={roomState.timeLeft ?? timerTotal} total={timerTotal} />
+              <Timer seconds={roomState!.timeLeft ?? timerTotal} total={timerTotal} />
             )}
-            <Card wide={isWide}>
+            <Card wide={isWide ?? false}>
               {renderPhase()}
             </Card>
           </>

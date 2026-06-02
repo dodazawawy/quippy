@@ -1,8 +1,18 @@
 "use client";
+import { ButtonHTMLAttributes } from "react";
 import { playClick } from "../lib/sounds";
+import type { ButtonVariant } from "../types";
 
-export default function Button({ children, variant = "primary", className = "", onClick, ...props }) {
-  function handleClick(e) { playClick(); onClick?.(e); }
+interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+  variant?: ButtonVariant;
+}
+
+export default function Button({ children, variant = "primary", className = "", onClick, ...props }: ButtonProps) {
+  function handleClick(e: React.MouseEvent<HTMLButtonElement>) {
+    playClick();
+    onClick?.(e);
+  }
+
   const base = [
     "px-5 py-3 rounded-full border-4 border-ink",
     "font-fredoka font-bold text-[19px] tracking-[0.4px] cursor-pointer",
@@ -13,7 +23,7 @@ export default function Button({ children, variant = "primary", className = "", 
     "select-none",
   ].join(" ");
 
-  const shadows = {
+  const shadows: Record<ButtonVariant, string> = {
     primary:   "shadow-[0_12px_0_rgba(0,0,0,0.65),0_22px_40px_rgba(0,0,0,0.28)] active:shadow-[0_3px_0_rgba(0,0,0,0.65),0_10px_18px_rgba(0,0,0,0.18)]",
     secondary: "shadow-[0_10px_0_rgba(0,0,0,0.35),0_18px_32px_rgba(0,0,0,0.20)] active:shadow-[0_3px_0_rgba(0,0,0,0.35),0_8px_14px_rgba(0,0,0,0.14)]",
     danger:    "shadow-[0_10px_0_rgba(185,28,28,0.7),0_18px_32px_rgba(0,0,0,0.22)] active:shadow-[0_3px_0_rgba(185,28,28,0.7),0_8px_14px_rgba(0,0,0,0.16)]",
@@ -21,7 +31,7 @@ export default function Button({ children, variant = "primary", className = "", 
     ghost:     "shadow-none border-ink/30",
   };
 
-  const colors = {
+  const colors: Record<ButtonVariant, string> = {
     primary:   "bg-[#7c5cff] text-[#070611]",
     secondary: "bg-[#f0f0f8] text-ink",
     danger:    "bg-red-500 text-white",
@@ -31,7 +41,7 @@ export default function Button({ children, variant = "primary", className = "", 
 
   return (
     <button
-      className={`${base} ${shadows[variant] || shadows.primary} ${colors[variant] || colors.primary} ${className}`}
+      className={`${base} ${shadows[variant]} ${colors[variant]} ${className}`}
       onClick={handleClick}
       {...props}
     >

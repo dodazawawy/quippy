@@ -1,4 +1,9 @@
-export default function PromptText({ text, className = "" }) {
+interface PromptTextProps {
+  text: string;
+  className?: string;
+}
+
+export default function PromptText({ text, className = "" }: PromptTextProps) {
   if (!text?.includes("_____")) {
     return <span className={className}>{text}</span>;
   }

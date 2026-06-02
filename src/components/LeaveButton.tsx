@@ -1,7 +1,11 @@
 "use client";
 import { useState } from "react";
 
-export default function LeaveButton({ onLeave }) {
+interface LeaveButtonProps {
+  onLeave: () => void;
+}
+
+export default function LeaveButton({ onLeave }: LeaveButtonProps) {
   const [confirming, setConfirming] = useState(false);
 
   if (confirming) {

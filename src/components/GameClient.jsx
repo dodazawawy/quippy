@@ -147,10 +147,12 @@ export default function GameClient() {
     const audio = new Audio(track);
     audio._track = track;
     audio.loop = true;
-    const { musicVol, muted } = getSettings();
-    audio.volume = muted ? 0 : musicVol;
 
-    const play = () => audio.play().catch(() => {});
+    const play = () => {
+      const { musicVol, muted } = getSettings();
+      audio.volume = muted ? 0 : musicVol;
+      if (!muted) audio.play().catch(() => {});
+    };
     play();
     // Retry on first interaction if autoplay was blocked
     document.addEventListener("click", play, { once: true });
@@ -163,7 +165,11 @@ export default function GameClient() {
   // Sync music volume when settings change
   useEffect(() => {
     return onSettingsChange(({ musicVol, muted }) => {
-      if (musicRef.current) musicRef.current.volume = muted ? 0 : musicVol;
+      const audio = musicRef.current;
+      if (!audio) return;
+      audio.volume = muted ? 0 : musicVol;
+      // Start playback if unmuting and audio hasn't started yet
+      if (!muted && audio.paused) audio.play().catch(() => {});
     });
   }, []);
 
